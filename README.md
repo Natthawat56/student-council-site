@@ -25,3 +25,12 @@ ADMIN_TOKEN=ตั้งรหัสลับเอง python app.py
 | GET | /check-auth | ✓ |
 
 token ส่งเป็น header `Authorization: Bearer <ADMIN_TOKEN>`
+
+## เว็บสาธารณะ (GitHub Pages) — โฟลเดอร์ `docs/`
+คนทั่วไปเปิดได้ ไม่ต้องมีบัญชีอะไร ไม่มีหน้า admin ให้แก้เนื้อหาที่ไฟล์ `docs/data.json`
+- ชื่อพรรค เบอร์ สโลแกน → `site`
+- สมาชิก → `members` (`id` ใช้เป็นลิงก์ เช่น `#member-president` ห้ามซ้ำ, ภาษาอังกฤษ/ตัวเลข/ขีด)
+- รูป → อัปโหลดเข้า `docs/images/` แล้วใส่ชื่อไฟล์ใน `"image": "ชื่อไฟล์.jpg"`
+- นโยบาย → `policies`
+- ประกาศ → `announcements` เช่น `{ "title": "...", "content": "...", "date": "2026-12-20", "image": "" }`
+ระวังเครื่องหมาย `,` และ `"` ให้ครบ ถ้า JSON ผิด เว็บจะขึ้นว่าโหลดข้อมูลไม่สำเร็จ
