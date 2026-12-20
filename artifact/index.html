@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เว็บพรรคสภานักเรียน</title>
+<meta name="claude:search" content="เว็บหาเสียงของพรรคที่ลงเลือกตั้งสภานักเรียน มีหน้าแรก นโยบายแยกตามฝ่าย รายชื่อสมาชิกพร้อมประวัติ และป๊อปอัปประกาศ เจ้าของแก้ข้อมูล อัปโหลดรูป และโพสต์ประกาศได้จากหน้าจัดการ โทนสีแดงขาว ฟอนต์ Kanit คล้ายเว็บแคมเปญเลือกตั้ง">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light}
+  *{min-width:0}
+  body{font-family:'Kanit',sans-serif;overflow-x:clip;background:#fff;color:#111827}
+  .bg-dots{background-image:radial-gradient(circle,#fee2e2 1px,transparent 1px);background-size:30px 30px}
+  .text-outline{-webkit-text-stroke:1.5px #dc2626;color:transparent}
+  .aura{position:absolute;width:40vw;height:40vw;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(239,68,68,.14),transparent 70%);filter:blur(60px)}
+  @keyframes float{50%{transform:translateY(-14px)}}
+  .float{animation:float 6s ease-in-out infinite}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+  .marquee{display:inline-block;white-space:nowrap;animation:marquee 25s linear infinite}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}}
+  .fade-up{animation:fadeUp .5s ease both}
+  button,a,input,select,textarea{font:inherit}
+  input,select,textarea{font-size:16px}
+  :focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.float,.marquee,.fade-up{animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+
+<nav class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur border-b border-red-50">
+  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+    <a href="#" class="font-black text-lg md:text-xl text-red-600 truncate" id="brand">พรรคของเรา</a>
+    <div class="flex gap-1 text-sm md:text-base shrink-0">
+      <a href="#" class="nav px-3 py-2 rounded-full" data-r="home">หน้าแรก</a>
+      <a href="#policies" class="nav px-3 py-2 rounded-full" data-r="policies">นโยบาย</a>
+      <a href="#members" class="nav px-3 py-2 rounded-full" data-r="members">สมาชิก</a>
+      <a href="#admin" class="nav px-3 py-2 rounded-full hidden" data-r="admin" id="adminLink">จัดการ</a>
+    </div>
+  </div>
+</nav>
+
+<main id="app" class="relative z-10 pt-16 min-h-screen">
+  <p class="text-center py-32 text-gray-400">กำลังโหลด...</p>
+</main>
+
+<footer class="relative z-10 border-t border-red-50 py-8 text-center text-sm text-gray-400">
+  © <span id="footName">พรรคของเรา</span>
+</footer>
+
+<div id="modal" class="hidden fixed inset-0 z-[200] bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4"></div>
+
+<script>
+{
+const DEPARTMENTS = ["คณะบริหารสูงสุด","ฝ่ายบริหาร","ฝ่ายกิจกรรม","ฝ่ายวิชาการ","ฝ่ายการเงิน","ฝ่ายประชาสัมพันธ์","ฝ่ายเลขานุการ","ฝ่ายกีฬา","ฝ่ายสวัสดิการ"];
+const ROLES = ["ประธานพรรค","รองประธานพรรค","กรรมการ"];
+const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", why:"", marquee:"" };
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nl2br = s => esc(s).replace(/\n/g, "<br>");
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const imgUrl = id => id ? "/_blob/" + encodeURIComponent(id) : "";
+const fullName = m => `${m.firstName || ""} ${m.lastName || ""}`.trim();
+const avatar = (m, cls) => m.imageId
+  ? `<img src="${esc(imgUrl(m.imageId))}" alt="${esc(fullName(m))}" class="${cls} object-cover">`
+  : `<div class="${cls} bg-red-100 text-red-500 flex items-center justify-center text-4xl font-black">${esc((m.nickname || m.firstName || "?")[0])}</div>`;
+
+const S = { site: { ...DEFAULT_SITE }, members: [], policies: [], announcements: [], loaded: false, canEdit: false, err: "" };
+let db = null, assets = null;
+
+/* ---------- modal ---------- */
+function openModal(html) {
+  const m = $("#modal");
+  m.innerHTML = `<div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden fade-up" data-stop>${html}</div>`;
+  m.classList.remove("hidden");
+}
+function closeModal() { $("#modal").classList.add("hidden"); $("#modal").innerHTML = ""; }
+$("#modal").addEventListener("click", e => { if (!e.target.closest("[data-stop]") || e.target.closest("[data-close]")) closeModal(); });
+const modalHeader = t => `<div class="bg-red-600 p-5 flex items-center justify-between gap-3">
+  <h2 class="text-xl font-black text-white">${esc(t)}</h2>
+  <button data-close class="bg-white/20 hover:bg-white/30 w-11 h-11 rounded-full text-white shrink-0" aria-label="ปิด">✕</button></div>`;
+
+const tabs = (list, cur, attr) => `<div class="flex gap-2 overflow-x-auto py-6">${list.map(d =>
+  `<button ${attr}="${esc(d)}" class="shrink-0 px-4 py-2 rounded-full border ${d === cur ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d)}</button>`).join("")}</div>`;
+
+/* ---------- pages ---------- */
+function pageHome() {
+  const s = S.site, members = S.members;
+  const leader = members.find(m => m.role === "ประธานพรรค") || members[0];
+  const expCount = members.reduce((n, m) => n + (m.experience?.length || 0), 0);
+  const words = (s.marquee || "").split(",").map(w => w.trim()).filter(Boolean);
+  const strip = words.length ? [...words, ...words, ...words, ...words].map(w => `<span class="mx-8">${esc(w)} ✦</span>`).join("") : "";
+  app.innerHTML = `
+  <section class="relative overflow-hidden bg-dots">
+    <div class="aura -top-20 -left-20"></div><div class="aura bottom-0 right-0"></div>
+    <div class="relative max-w-6xl mx-auto px-4 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+      <div class="fade-up">
+        <p class="inline-block bg-red-50 text-red-600 rounded-full px-4 py-1 text-sm font-medium mb-6">เบอร์ ${esc(s.number)} · เลือกตั้งสภานักเรียน</p>
+        <h1 class="text-5xl md:text-7xl font-black leading-tight">พรรค<br><span class="text-red-600">${esc(s.partyName)}</span></h1>
+        <p class="text-outline text-3xl md:text-4xl font-black mt-2">No. ${esc(s.number)}</p>
+        ${s.slogan ? `<p class="text-lg text-gray-500 mt-6">${esc(s.slogan)}</p>` : ""}
+        <div class="flex flex-wrap gap-3 mt-8">
+          <a href="#policies" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-full font-bold shadow-lg shadow-red-200">อ่านนโยบาย →</a>
+          <a href="#members" class="border-2 border-red-600 text-red-600 hover:bg-red-50 px-6 py-3 rounded-full font-bold">รู้จักสมาชิก</a>
+        </div>
+      </div>
+      ${leader ? `<a href="#member-${esc(leader.id)}" class="float block mx-auto w-64 md:w-72">
+        <div class="bg-white rounded-3xl p-4 shadow-2xl shadow-red-100 border border-red-50">
+          ${avatar(leader, "w-full aspect-[3/4] rounded-2xl")}
+          <p class="mt-4 text-sm text-red-600 font-bold">${esc(leader.role)}</p>
+          <p class="text-xl font-black">${esc(fullName(leader))}</p>
+          <p class="text-gray-400 text-sm">${esc(leader.nickname || "")} · ${esc(leader.classroom || "")}</p>
+        </div></a>` : ""}
+    </div>
+  </section>
+  ${strip ? `<div class="bg-red-600 text-white py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
+  <section class="max-w-6xl mx-auto px-4 py-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
+    ${[["นโยบายหลัก", S.policies.length, "ข้อ"], ["สมาชิกในพรรค", members.length, "คน"], ["ประสบการณ์", expCount, "งาน"]]
+      .map(([l, n, u]) => `<div class="rounded-3xl bg-red-50 p-4 md:p-6"><p class="text-4xl md:text-6xl font-black text-red-600">${n}</p>
+      <p class="text-gray-600 mt-2 text-sm md:text-base">${l} <span class="text-gray-400">${u}</span></p></div>`).join("")}
+  </section>
+  ${s.why ? `<section class="max-w-4xl mx-auto px-4 pb-20 text-center">
+    <h2 class="text-3xl md:text-4xl font-black">ทำไมต้อง <span class="text-red-600">${esc(s.partyName)}</span>?</h2>
+    <p class="text-gray-500 mt-6 text-lg leading-relaxed">${nl2br(s.why)}</p></section>` : ""}`;
+}
+
+let policyDept = "ทั้งหมด";
+function pagePolicies() {
+  const depts = ["ทั้งหมด", ...new Set(S.policies.map(p => p.department))];
+  if (!depts.includes(policyDept)) policyDept = "ทั้งหมด";
+  const shown = policyDept === "ทั้งหมด" ? S.policies : S.policies.filter(p => p.department === policyDept);
+  app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
+    <h1 class="text-4xl md:text-5xl font-black">นโยบาย<span class="text-red-600">พรรค</span></h1>
+    ${tabs(depts, policyDept, "data-pdept")}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${shown.map(p => `<button data-policy="${esc(p.id)}" class="text-left bg-white border border-gray-100 hover:border-red-200 hover:shadow-xl transition rounded-3xl p-6">
+        <p class="text-xs text-red-500 font-bold">${esc(p.department)}</p>
+        <h3 class="text-xl font-bold mt-2">${esc(p.title)}</h3>
+        <p class="text-gray-500 mt-2 line-clamp-2">${esc(p.description)}</p>
+        <p class="text-red-600 text-sm font-bold mt-4">อ่านเพิ่มเติม →</p></button>`).join("") || `<p class="text-gray-400">ยังไม่มีนโยบาย</p>`}
+    </div></div>`;
+}
+function showPolicy(id) {
+  const p = S.policies.find(x => x.id === id); if (!p) return;
+  openModal(`${modalHeader(p.title)}<div class="p-6"><p class="text-sm text-red-500 font-bold mb-2">${esc(p.department)}</p>
+    <p class="text-gray-600 leading-relaxed">${nl2br(p.description)}</p>
+    <button data-close class="mt-6 w-full bg-red-600 text-white py-3 rounded-full font-bold">เข้าใจแล้ว</button></div>`);
+}
+
+let memberDept = "ทั้งหมด";
+function pageMembers() {
+  const depts = ["ทั้งหมด", ...new Set(S.members.map(m => m.department).filter(Boolean))];
+  if (!depts.includes(memberDept)) memberDept = "ทั้งหมด";
+  const shown = memberDept === "ทั้งหมด" ? S.members : S.members.filter(m => m.department === memberDept);
+  app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
+    <h1 class="text-4xl md:text-5xl font-black">สมาชิก<span class="text-red-600">ในพรรค</span></h1>
+    ${tabs(depts, memberDept, "data-mdept")}
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      ${shown.map(m => `<a href="#member-${esc(m.id)}" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:shadow-xl transition">
+        <div class="overflow-hidden">${avatar(m, "w-full aspect-[3/4] group-hover:scale-105 transition")}</div>
+        <div class="p-4"><p class="text-xs text-red-500 font-bold">${esc(m.role || "")}</p>
+        <p class="font-bold">${esc(fullName(m))}</p><p class="text-sm text-gray-400">${esc(m.nickname || "")} · ${esc(m.classroom || "")}</p></div></a>`).join("")
+        || `<p class="text-gray-400">ไม่พบสมาชิก</p>`}
+    </div></div>`;
+}
+
+function pageMember(id) {
+  const m = S.members.find(x => x.id === id);
+  if (!m) { app.innerHTML = `<p class="text-center py-32 text-gray-400">ไม่พบข้อมูลสมาชิก · <a href="#members" class="text-red-600">กลับหน้ารวม</a></p>`; return; }
+  app.innerHTML = `<div class="max-w-5xl mx-auto px-4 py-14">
+    <a href="#members" class="text-red-600 font-bold">← กลับหน้ารวมสมาชิก</a>
+    <div class="grid md:grid-cols-[300px_1fr] gap-10 mt-8">
+      <div class="max-w-xs">${avatar(m, "w-full aspect-[3/4] rounded-3xl shadow-2xl shadow-red-100")}</div>
+      <div>
+        <p class="text-red-600 font-bold">${esc(m.role || "สมาชิก")} · ${esc(m.department || "ไม่ระบุฝ่าย")}</p>
+        <h1 class="text-4xl font-black mt-2">${esc(fullName(m))}</h1>
+        <p class="text-gray-400 mt-1">ชื่อเล่น ${esc(m.nickname || "-")} · ห้อง ${esc(m.classroom || "-")}</p>
+        <h2 class="text-2xl font-black mt-10">เกี่ยวกับฉัน</h2>
+        <p class="text-gray-600 mt-3 leading-relaxed">${m.bio ? nl2br(m.bio) : "ไม่มีข้อมูลแนะนำตัว"}</p>
+        <h2 class="text-2xl font-black mt-10">ประสบการณ์<span class="text-red-600">การทำงาน</span></h2>
+        <ol class="mt-4 border-l-2 border-red-100 space-y-6">
+          ${(m.experience || []).map(e => `<li class="pl-6 relative"><span class="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-red-600"></span>
+            <p class="text-sm text-red-500 font-bold">${esc(e.year)}</p><p class="font-bold">${esc(e.title)}</p>
+            <p class="text-gray-500">${nl2br(e.description || "")}</p></li>`).join("") || `<li class="pl-6 text-gray-400">ไม่มีข้อมูลประสบการณ์</li>`}
+        </ol>
+      </div>
+    </div></div>`;
+}
+
+/* ---------- admin ---------- */
+const field = (id, label, v = "", type = "text") =>
+  `<label class="block text-sm text-gray-500">${label}<input id="${id}" type="${type}" value="${esc(v)}" class="mt-1 w-full border rounded-xl px-3 py-2 text-gray-900"></label>`;
+const pick = (id, label, opts, v) =>
+  `<label class="block text-sm text-gray-500">${label}<select id="${id}" class="mt-1 w-full border rounded-xl px-3 py-2 text-gray-900">${opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+const area = (id, label, v = "") =>
+  `<label class="block text-sm text-gray-500">${label}<textarea id="${id}" rows="3" class="mt-1 w-full border rounded-xl px-3 py-2 text-gray-900">${esc(v)}</textarea></label>`;
+const val = id => ($("#" + id)?.value || "").trim();
+const delBtn = (kind, id) => `<button data-del="${kind}" data-id="${esc(id)}" class="text-sm text-red-600 px-2 py-2">ลบ</button>`;
+
+let adminTab = "site";
+function pageAdmin() {
+  if (!S.canEdit) { app.innerHTML = `<p class="text-center py-32 text-gray-400">หน้านี้สำหรับเจ้าของเว็บเท่านั้น</p>`; return; }
+  const T = { site: "ข้อมูลพรรค", members: "สมาชิก", policies: "นโยบาย", announcements: "ประกาศ" };
+  app.innerHTML = `<div class="max-w-4xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-black mb-4">จัดการเว็บ</h1>
+    <div class="flex flex-wrap gap-2 mb-6">${Object.entries(T).map(([k, v]) =>
+      `<button data-atab="${k}" class="px-4 py-2 rounded-full ${k === adminTab ? "bg-red-600 text-white" : "bg-gray-100"}">${v}</button>`).join("")}</div>
+    <p id="msg" class="text-sm text-red-600 mb-3"></p>
+    <div id="adminBody"></div></div>`;
+  ({ site: adminSite, members: adminMembers, policies: adminPolicies, announcements: adminAnnouncements })[adminTab]();
+}
+const say = t => { const m = $("#msg"); if (m) m.textContent = t; };
+
+function adminSite() {
+  const s = S.site;
+  $("#adminBody").innerHTML = `<form id="siteForm" class="space-y-3 bg-gray-50 rounded-2xl p-4">
+    <div class="grid grid-cols-[1fr_100px] gap-3">${field("s_name", "ชื่อพรรค", s.partyName)}${field("s_num", "เบอร์", s.number)}</div>
+    ${field("s_slogan", "สโลแกน", s.slogan)}
+    ${field("s_marquee", "คำในแถบวิ่ง (คั่นด้วย ,)", s.marquee)}
+    ${area("s_why", "ข้อความ \"ทำไมต้องเรา\"", s.why)}
+    <button class="w-full bg-red-600 text-white py-3 rounded-xl font-bold">บันทึก</button></form>`;
+  $("#siteForm").onsubmit = async e => {
+    e.preventDefault();
+    await save(() => db.doc("site/main").set({ partyName: val("s_name") || "พรรคของเรา", number: val("s_num"),
+      slogan: val("s_slogan"), marquee: val("s_marquee"), why: val("s_why") }), "บันทึกแล้ว");
+  };
+}
+
+function adminMembers() {
+  $("#adminBody").innerHTML = `
+    <button data-mform="" class="bg-red-600 text-white px-5 py-3 rounded-full font-bold mb-6">+ เพิ่มสมาชิก</button>
+    <div class="space-y-2">${S.members.map(m => `<div class="flex items-center gap-3 bg-gray-50 rounded-2xl p-3">
+      ${avatar(m, "w-12 h-12 rounded-xl text-base shrink-0")}<div class="flex-1"><p class="font-bold truncate">${esc(fullName(m))}</p>
+      <p class="text-sm text-gray-400 truncate">${esc(m.role)} · ${esc(m.department)}</p></div>
+      <button data-mform="${esc(m.id)}" class="text-sm px-2 py-2">แก้ไข</button>${delBtn("members", m.id)}</div>`).join("") || `<p class="text-gray-400">ยังไม่มีสมาชิก</p>`}</div>`;
+}
+
+const expRow = (e = {}) => `<div class="exp grid grid-cols-[80px_1fr] gap-2 border rounded-xl p-2 bg-white">
+  <input placeholder="ปี" value="${esc(e.year)}" class="border rounded-lg px-2 py-1" data-k="year">
+  <input placeholder="หัวข้อ" value="${esc(e.title)}" class="border rounded-lg px-2 py-1" data-k="title">
+  <textarea placeholder="รายละเอียด" class="col-span-2 border rounded-lg px-2 py-1" data-k="description">${esc(e.description)}</textarea></div>`;
+
+function memberForm(id) {
+  const m = S.members.find(x => x.id === id) || { experience: [], sort: 100 };
+  openModal(`${modalHeader(id ? "แก้ไขสมาชิก" : "เพิ่มสมาชิก")}
+    <form id="mForm" class="p-5 space-y-3 max-h-[75vh] overflow-y-auto">
+      <div class="grid grid-cols-2 gap-3">${field("m_first", "ชื่อ", m.firstName)}${field("m_last", "นามสกุล", m.lastName)}
+      ${field("m_nick", "ชื่อเล่น", m.nickname)}${field("m_room", "ห้อง", m.classroom)}
+      ${pick("m_dept", "ฝ่าย", DEPARTMENTS, m.department)}${pick("m_role", "บทบาท", ROLES, m.role)}</div>
+      ${field("m_sort", "ลำดับ (เลขน้อยขึ้นก่อน)", m.sort ?? 100, "number")}
+      ${area("m_bio", "แนะนำตัว", m.bio)}
+      <label class="block text-sm text-gray-500">รูป ${m.imageId ? "(เลือกใหม่ถ้าจะเปลี่ยน)" : ""}<input id="m_img" type="file" accept="image/*" class="mt-1 block"></label>
+      <p class="text-sm text-gray-500">ประสบการณ์</p><div id="exps" class="space-y-2">${(m.experience || []).map(expRow).join("")}</div>
+      <button type="button" id="addExp" class="text-sm text-red-600 py-2">+ เพิ่มประสบการณ์</button>
+      <p id="fmsg" class="text-sm text-red-600"></p>
+      <button class="w-full bg-red-600 text-white py-3 rounded-xl font-bold">บันทึก</button></form>`);
+  $("#addExp").onclick = () => $("#exps").insertAdjacentHTML("beforeend", expRow());
+  $("#mForm").onsubmit = async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button:last-child"); btn.disabled = true; btn.textContent = "กำลังบันทึก...";
+    try {
+      if (!val("m_first")) throw new Error("ต้องใส่ชื่อ");
+      let imageId = m.imageId || "";
+      const file = $("#m_img").files[0];
+      if (file) imageId = (await assets.upload(file)).id;
+      const experience = [...document.querySelectorAll(".exp")].map(r =>
+        Object.fromEntries([...r.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.value.trim()]))).filter(x => x.title);
+      await db.doc("members/" + (id || newId("m"))).set({
+        firstName: val("m_first"), lastName: val("m_last"), nickname: val("m_nick"), classroom: val("m_room"),
+        department: val("m_dept"), role: val("m_role"), bio: val("m_bio"), sort: Number(val("m_sort")) || 100, imageId, experience });
+      closeModal(); say("บันทึกแล้ว");
+    } catch (err) { $("#fmsg").textContent = err.message || "บันทึกไม่สำเร็จ"; btn.disabled = false; btn.textContent = "บันทึก"; }
+  };
+}
+
+function adminPolicies() {
+  $("#adminBody").innerHTML = `<form id="pForm" class="space-y-3 bg-gray-50 rounded-2xl p-4 mb-6">
+    ${pick("p_dept", "ฝ่าย", DEPARTMENTS.slice(1))}${field("p_title", "ชื่อนโยบาย")}${area("p_desc", "รายละเอียด")}
+    <button class="w-full bg-red-600 text-white py-3 rounded-xl font-bold">+ เพิ่มนโยบาย</button></form>
+    <div class="space-y-2">${S.policies.map(p => `<div class="flex items-center gap-3 bg-gray-50 rounded-2xl p-3">
+      <div class="flex-1"><p class="text-xs text-red-500">${esc(p.department)}</p><p class="font-bold">${esc(p.title)}</p></div>
+      ${delBtn("policies", p.id)}</div>`).join("")}</div>`;
+  $("#pForm").onsubmit = async e => {
+    e.preventDefault();
+    if (!val("p_title")) return say("ต้องใส่ชื่อนโยบาย");
+    await save(() => db.doc("policies/" + newId("p")).set({ department: val("p_dept"), title: val("p_title"), description: val("p_desc"), createdAt: Date.now() }), "เพิ่มนโยบายแล้ว");
+  };
+}
+
+function adminAnnouncements() {
+  $("#adminBody").innerHTML = `<form id="aForm" class="space-y-3 bg-gray-50 rounded-2xl p-4 mb-6">
+    <p class="text-sm text-gray-500">ประกาศจะเด้งขึ้นครั้งแรกที่คนเปิดเว็บ</p>
+    ${field("a_title", "หัวข้อ")}${area("a_content", "เนื้อหา")}
+    <label class="block text-sm text-gray-500">รูป (ไม่บังคับ)<input id="a_img" type="file" accept="image/*" class="mt-1 block"></label>
+    <button class="w-full bg-red-600 text-white py-3 rounded-xl font-bold">+ โพสต์ประกาศ</button></form>
+    <div class="space-y-2">${S.announcements.map(a => `<div class="flex items-center gap-3 bg-gray-50 rounded-2xl p-3">
+      <div class="flex-1"><p class="font-bold">${esc(a.title)}</p><p class="text-sm text-gray-400">${esc(new Date(a.createdAt).toLocaleString("th-TH"))}</p></div>
+      ${delBtn("announcements", a.id)}</div>`).join("")}</div>`;
+  $("#aForm").onsubmit = async e => {
+    e.preventDefault();
+    if (!val("a_title")) return say("ต้องใส่หัวข้อ");
+    await save(async () => {
+      const f = $("#a_img").files[0];
+      const imageId = f ? (await assets.upload(f)).id : "";
+      await db.doc("announcements/" + newId("a")).set({ title: val("a_title"), content: val("a_content"), imageId, createdAt: Date.now() });
+    }, "โพสต์แล้ว");
+  };
+}
+
+async function save(fn, okText) {
+  say("กำลังบันทึก...");
+  try { await fn(); say(okText); } catch (e) { say(e.message || "บันทึกไม่สำเร็จ"); }
+}
+
+let armed = null;
+async function del(kind, id, btn) {
+  if (armed !== btn) { armed = btn; btn.textContent = "แตะอีกครั้งเพื่อลบ"; return; }
+  armed = null;
+  await save(() => db.doc(kind + "/" + id).delete(), "ลบแล้ว");
+}
+
+/* ---------- announcements popup ---------- */
+let popupShown = false;
+function maybePopup() {
+  if (popupShown || !S.announcements.length) return;
+  try { if (sessionStorage.getItem("seenAnn")) return; sessionStorage.setItem("seenAnn", "1"); } catch {}
+  popupShown = true;
+  openModal(`${modalHeader("ประกาศสำคัญ")}<div class="max-h-[65vh] overflow-y-auto p-6 space-y-6">
+    ${S.announcements.map(a => `<div class="border-b border-gray-100 last:border-0 pb-6">
+      ${a.imageId ? `<img src="${esc(imgUrl(a.imageId))}" alt="" class="rounded-2xl mb-4 w-full">` : ""}
+      <h3 class="text-lg font-bold">${esc(a.title)}</h3><p class="text-gray-600 text-sm mt-2">${nl2br(a.content)}</p>
+      <p class="text-xs text-gray-400 mt-3">${esc(new Date(a.createdAt).toLocaleString("th-TH", { dateStyle: "long", timeStyle: "short" }))}</p></div>`).join("")}
+    </div><div class="p-4 bg-gray-50 text-center"><button data-close class="bg-red-600 text-white px-8 py-3 rounded-full font-bold">รับทราบ</button></div>`);
+}
+
+/* ---------- router ---------- */
+function render() {
+  const h = location.hash.slice(1);
+  const r = h.startsWith("member-") ? "members" : (h || "home");
+  document.querySelectorAll(".nav").forEach(a => a.className = `nav px-3 py-2 rounded-full ${a.dataset.r === r ? "bg-red-600 text-white" : "hover:bg-red-50"} ${a.id === "adminLink" && !S.canEdit ? "hidden" : ""}`);
+  $("#brand").textContent = $("#footName").textContent = "พรรค" + S.site.partyName;
+  document.title = "พรรค" + S.site.partyName;
+  if (S.err) { app.innerHTML = `<p class="text-center py-32 text-gray-500 px-4">${esc(S.err)}</p>`; return; }
+  if (!S.loaded) return;
+  if (h.startsWith("member-")) pageMember(h.slice(7));
+  else if (h === "policies") pagePolicies();
+  else if (h === "members") pageMembers();
+  else if (h === "admin") pageAdmin();
+  else pageHome();
+}
+addEventListener("hashchange", () => { closeModal(); scrollTo(0, 0); render(); });
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-pdept],[data-mdept],[data-policy],[data-atab],[data-mform],[data-del]");
+  if (!t) return;
+  if (t.dataset.pdept != null) { policyDept = t.dataset.pdept; pagePolicies(); }
+  else if (t.dataset.mdept != null) { memberDept = t.dataset.mdept; pageMembers(); }
+  else if (t.dataset.policy) showPolicy(t.dataset.policy);
+  else if (t.dataset.atab) { adminTab = t.dataset.atab; pageAdmin(); }
+  else if (t.dataset.mform != null) memberForm(t.dataset.mform);
+  else if (t.dataset.del) del(t.dataset.del, t.dataset.id, t);
+});
+
+/* ---------- data ---------- */
+const rowsOf = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+const pending = new Set(["site", "members", "policies", "announcements"]);
+function arrived(key) {
+  pending.delete(key);
+  if (!pending.size && !S.loaded) { S.loaded = true; clearTimeout(timer); }
+  if (!S.loaded) return;
+  // ไม่วาดหน้าใหม่ระหว่างกรอกฟอร์ม
+  if (location.hash === "#admin" && document.activeElement?.matches("input,textarea,select")) return;
+  render(); maybePopup();
+}
+const fail = () => { if (!S.loaded) { S.err = "โหลดข้อมูลไม่สำเร็จ ลองเปิดใหม่อีกครั้ง"; render(); } };
+const timer = setTimeout(() => { if (!S.loaded) { S.err = "ยังโหลดข้อมูลไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"; render(); } }, 10000);
+
+(async () => {
+  db = await window.claude?.use?.("db");
+  if (!db) { clearTimeout(timer); S.err = "เข้าสู่ระบบ claude.ai ก่อน จึงจะเห็นข้อมูลพรรค"; render(); return; }
+  db.doc("site/main").onSnapshot(s => { S.site = { ...DEFAULT_SITE, ...(s.exists ? s.data() : {}) }; arrived("site"); }, fail);
+  db.collection("members").orderBy("sort").onSnapshot(s => { S.members = rowsOf(s); arrived("members"); }, fail);
+  db.collection("policies").orderBy("createdAt").onSnapshot(s => { S.policies = rowsOf(s); arrived("policies"); }, fail);
+  db.collection("announcements").orderBy("createdAt", "desc").onSnapshot(s => { S.announcements = rowsOf(s); arrived("announcements"); }, fail);
+  try {
+    const user = await window.claude.use("user");
+    S.canEdit = !!(user && await user.canEdit());
+    if (S.canEdit) assets = await window.claude.use("assets");
+  } catch { S.canEdit = false; }
+  render();
+})();
+
+/* ---------- snow ---------- */
+{
+  const c = $("#snow"), ctx = c.getContext("2d");
+  const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+  resize(); addEventListener("resize", resize);
+  const flakes = Array.from({ length: 35 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 3, s: .3 + Math.random() }));
+  const tick = () => {
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "#fca5a5";
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin(f.y / 40) * .4;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tick();
+}
+}
+</script>
+</body>
+</html>
