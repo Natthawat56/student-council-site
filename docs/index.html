@@ -5,15 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>เว็บพรรคสภานักเรียน</title>
 <meta name="claude:search" content="เว็บหาเสียงของพรรคที่ลงเลือกตั้งสภานักเรียน มีหน้าแรก นโยบายแยกตามฝ่าย รายชื่อสมาชิกพร้อมประวัติ และป๊อปอัปประกาศ โทนสีแดงขาว ฟอนต์ Kanit คล้ายเว็บแคมเปญเลือกตั้ง">
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"></script>
+<style type="text/tailwindcss">
+/* สีทั้งเว็บมาจาก 3 ค่า --main --bg --accent (ตั้งได้ใน data.json ส่วน "theme") */
+@theme {
+  --color-white: var(--paper);
+  --color-red-50: color-mix(in oklab, var(--main) 7%, var(--paper));
+  --color-red-100: color-mix(in oklab, var(--main) 14%, var(--paper));
+  --color-red-200: color-mix(in oklab, var(--accent) 50%, var(--paper));
+  --color-red-300: var(--accent);
+  --color-red-500: color-mix(in oklab, var(--main) 78%, var(--accent));
+  --color-red-600: var(--main);
+  --color-red-700: color-mix(in oklab, var(--main) 75%, black);
+  --color-gray-50: color-mix(in oklab, var(--ink) 4%, var(--paper));
+  --color-gray-100: color-mix(in oklab, var(--ink) 10%, var(--bg));
+  --color-gray-200: color-mix(in oklab, var(--ink) 18%, var(--bg));
+  --color-gray-400: color-mix(in oklab, var(--ink) 58%, var(--bg));
+  --color-gray-500: color-mix(in oklab, var(--ink) 68%, var(--bg));
+  --color-gray-600: color-mix(in oklab, var(--ink) 80%, var(--bg));
+  --color-gray-900: var(--ink);
+}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <style>
+  :root{--main:#5D0703;--bg:#EEDCC8;--accent:#D39B2F;--paper:color-mix(in oklab,var(--bg) 45%,white);--ink:color-mix(in oklab,var(--main) 45%,black)}
   :root{color-scheme:light}
   *{min-width:0}
-  body{font-family:'Kanit',sans-serif;overflow-x:clip;background:#fff;color:#111827}
-  .bg-dots{background-image:radial-gradient(circle,#fee2e2 1px,transparent 1px);background-size:30px 30px}
-  .text-outline{-webkit-text-stroke:1.5px #dc2626;color:transparent}
-  .aura{position:absolute;width:40vw;height:40vw;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(239,68,68,.14),transparent 70%);filter:blur(60px)}
+  body{font-family:'Kanit',sans-serif;overflow-x:clip;background:var(--bg);color:var(--ink)}
+  .bg-dots{background-image:radial-gradient(circle,color-mix(in oklab,var(--accent) 45%,var(--bg)) 1px,transparent 1px);background-size:30px 30px}
+  .text-outline{-webkit-text-stroke:1.5px var(--accent);color:transparent}
+  .aura{position:absolute;width:40vw;height:40vw;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in oklab,var(--accent) 25%,transparent),transparent 70%);filter:blur(60px)}
   @keyframes float{50%{transform:translateY(-14px)}}
   .float{animation:float 6s ease-in-out infinite}
   @keyframes marquee{to{transform:translateX(-50%)}}
@@ -22,7 +43,7 @@
   .fade-up{animation:fadeUp .5s ease both}
   button,a,input,select,textarea{font:inherit}
   input,select,textarea{font-size:16px}
-  :focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){.float,.marquee,.fade-up{animation:none}#snow{display:none}}
 </style>
 </head>
@@ -114,7 +135,7 @@ function pageHome() {
         </div></a>` : ""}
     </div>
   </section>
-  ${strip ? `<div class="bg-red-600 text-white py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
+  ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
   <section class="max-w-6xl mx-auto px-4 py-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
     ${[["นโยบายหลัก", S.policies.length, "ข้อ"], ["สมาชิกในพรรค", members.length, "คน"], ["ประสบการณ์", expCount, "งาน"]]
       .map(([l, n, u]) => `<div class="rounded-3xl bg-red-50 p-4 md:p-6"><p class="text-4xl md:text-6xl font-black text-red-600">${n}</p>
@@ -180,7 +201,7 @@ function pageMember(id) {
         <p class="text-gray-600 mt-3 leading-relaxed">${m.bio ? nl2br(m.bio) : "ไม่มีข้อมูลแนะนำตัว"}</p>
         <h2 class="text-2xl font-black mt-10">ประสบการณ์<span class="text-red-600">การทำงาน</span></h2>
         <ol class="mt-4 border-l-2 border-red-100 space-y-6">
-          ${(m.experience || []).map(e => `<li class="pl-6 relative"><span class="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-red-600"></span>
+          ${(m.experience || []).map(e => `<li class="pl-6 relative"><span class="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-red-300"></span>
             <p class="text-sm text-red-500 font-bold">${esc(e.year)}</p><p class="font-bold">${esc(e.title)}</p>
             <p class="text-gray-500">${nl2br(e.description || "")}</p></li>`).join("") || `<li class="pl-6 text-gray-400">ไม่มีข้อมูลประสบการณ์</li>`}
         </ol>
@@ -230,6 +251,8 @@ document.addEventListener("click", e => {
 fetch("data.json", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw 0; return r.json(); })
   .then(d => {
+    const th = d.theme || {}, ok = v => /^#[0-9a-fA-F]{6}$/.test(v || "");
+    for (const k of ["main", "bg", "accent"]) if (ok(th[k])) document.documentElement.style.setProperty("--" + k, th[k]);
     S.site = { ...DEFAULT_SITE, ...(d.site || {}) };
     S.members = (d.members || []).map((m, i) => ({ id: m.id || "m" + (i + 1), ...m })).sort((x, y) => (x.sort ?? 100) - (y.sort ?? 100));
     S.policies = (d.policies || []).map((p, i) => ({ id: "p" + (i + 1), ...p }));
@@ -245,7 +268,7 @@ fetch("data.json", { cache: "no-cache" })
   resize(); addEventListener("resize", resize);
   const flakes = Array.from({ length: 35 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 3, s: .3 + Math.random() }));
   const tick = () => {
-    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "#fca5a5";
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent") || "#D39B2F";
     for (const f of flakes) {
       f.y += f.s; f.x += Math.sin(f.y / 40) * .4;
       if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
