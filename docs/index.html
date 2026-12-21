@@ -259,7 +259,7 @@ fetch("data.json", { cache: "no-cache" })
     S.announcements = (d.announcements || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
     S.loaded = true; render(); maybePopup();
   })
-  .catch(() => { S.err = "โหลดข้อมูลไม่สำเร็จ ลองเปิดใหม่อีกครั้ง"; render(); });
+  .catch(() => { S.err = "โหลดข้อมูลไม่สำเร็จ ไฟล์นี้ต้องเปิดผ่านเว็บ natthawat56.github.io/student-council-site หรือใช้ไฟล์ student-council.html แทน"; render(); });
 
 /* ---------- snow ---------- */
 {
