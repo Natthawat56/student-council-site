@@ -38,8 +38,9 @@
   .btn-ghost:hover{background:color-mix(in oklab,var(--accent) 18%,transparent)}
   .chip{background:color-mix(in oklab,var(--main) 70%,black);color:var(--accent)}
   .gold-line{border-color:var(--accent)!important}
+  .navbar{background:var(--ink)}
   .nav-off{color:var(--bg)}
-  .nav-off:hover{background:color-mix(in oklab,var(--main) 70%,black)}
+  .nav-off:hover{background:color-mix(in oklab,var(--ink) 80%,white)}
   :root{color-scheme:light}
   *{min-width:0}
   body{font-family:'Kanit',sans-serif;overflow-x:clip;background:var(--bg);color:var(--ink)}
@@ -138,7 +139,7 @@
 </script>
 <canvas id="snow" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
 
-<nav class="dark fixed top-0 inset-x-0 z-50 border-b-4 gold-line">
+<nav class="dark navbar fixed top-0 inset-x-0 z-50 border-b-4 gold-line">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
     <a href="#" class="font-black text-lg md:text-xl gold truncate" id="brand">พรรคของเรา</a>
     <div class="flex gap-1 text-sm md:text-base shrink-0">
