@@ -39,6 +39,11 @@
   .chip{background:color-mix(in oklab,var(--main) 70%,black);color:var(--accent)}
   .gold-line{border-color:var(--accent)!important}
   .navbar{background:var(--ink)}
+  .hero{min-height:calc(100svh - 64px);color:var(--bg);background-color:var(--main);
+    background-image:linear-gradient(90deg,color-mix(in oklab,var(--main) 88%,transparent) 0%,color-mix(in oklab,var(--main) 60%,transparent) 55%,color-mix(in oklab,var(--ink) 35%,transparent) 100%),
+      linear-gradient(0deg,color-mix(in oklab,var(--ink) 90%,transparent) 0%,transparent 45%),var(--hero-img,none);
+    background-size:cover;background-position:center}
+  .hero-title{font-size:clamp(56px,12vw,140px);line-height:.95;color:var(--bg);letter-spacing:-.01em;overflow-wrap:anywhere}
   .nav-off{color:var(--bg)}
   .nav-off:hover{background:color-mix(in oklab,var(--ink) 80%,white)}
   :root{color-scheme:light}
@@ -74,6 +79,7 @@
   "site": {
     "partyName": "ควยตะวัน",
     "number": "1",
+    "heroImage": "hero.jpg",
     "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
     "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
     "why": "เพราะเราเชื่อว่าเสียงของนักเรียนทุกคนสำคัญ เราจึงรวมคนจากหลายความถนัดมาทำนโยบายที่ทำได้จริง"
@@ -202,29 +208,24 @@ function pageHome() {
   const words = (s.marquee || "").split(",").map(w => w.trim()).filter(Boolean);
   const strip = words.length ? [...words, ...words, ...words, ...words].map(w => `<span class="mx-8">${esc(w)} ✦</span>`).join("") : "";
   app.innerHTML = `
-  <section class="dark relative overflow-hidden bg-dots">
-    <div class="aura -top-20 -left-20"></div><div class="aura bottom-0 right-0"></div>
-    <div class="relative max-w-6xl mx-auto px-4 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
-      <div class="fade-up">
-        <p class="chip inline-block rounded-full px-4 py-1 text-sm font-medium mb-6">เบอร์ ${esc(s.number)} · เลือกตั้งสภานักเรียน</p>
-        <h1 class="text-5xl md:text-7xl font-black leading-tight">พรรค<br><span class="gold">${esc(s.partyName)}</span></h1>
-        <p class="text-outline text-3xl md:text-4xl font-black mt-2">No. ${esc(s.number)}</p>
-        ${s.slogan ? `<p class="text-lg soft mt-6">${esc(s.slogan)}</p>` : ""}
-        <div class="flex flex-wrap gap-3 mt-8">
-          <a href="#policies" class="btn px-6 py-3 rounded-full font-bold shadow-lg shadow-black/30">อ่านนโยบาย →</a>
-          <a href="#members" class="btn-ghost px-6 py-3 rounded-full font-bold">รู้จักสมาชิก</a>
-        </div>
-      </div>
-      ${leader ? `<a href="#member-${esc(leader.id)}" class="float block mx-auto w-64 md:w-72">
-        <div class="bg-white text-gray-900 rounded-3xl p-4 shadow-2xl shadow-black/40 border-4 gold-line">
-          ${avatar(leader, "w-full aspect-[3/4] rounded-2xl")}
-          <p class="mt-4 text-sm text-red-600 font-bold">${esc(leader.role)}</p>
-          <p class="text-xl font-black">${esc(fullName(leader))}</p>
-          <p class="text-gray-400 text-sm">${esc(leader.nickname || "")} · ${esc(leader.classroom || "")}</p>
-        </div></a>` : ""}
+  <section class="hero relative overflow-hidden flex items-center">
+    <div class="relative w-full max-w-6xl mx-auto px-6 md:px-16 py-20 fade-up">
+      <p class="soft text-base md:text-lg mb-3">พรรคผู้สมัครสภานักเรียน · เบอร์ ${esc(s.number)}</p>
+      <h1 class="hero-title font-black uppercase">${esc(s.partyName)}</h1>
+      ${s.slogan ? `<p class="text-xl md:text-3xl mt-6">${esc(s.slogan)}</p>` : ""}
+      <a href="#policies" class="btn inline-block mt-10 px-7 py-4 rounded-lg font-bold text-lg shadow-lg shadow-black/30">ดูนโยบายของเรา</a>
     </div>
   </section>
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
+  ${leader ? `<section class="max-w-6xl mx-auto px-4 pt-14 text-center">
+    <h2 class="text-3xl md:text-4xl font-black text-gray-900">ผู้สมัคร<span class="text-red-600">ประธาน</span></h2>
+    <a href="#member-${esc(leader.id)}" class="float block mx-auto w-64 md:w-72 mt-8 text-left">
+      <div class="bg-white text-gray-900 rounded-3xl p-4 shadow-2xl shadow-black/20 border-4 gold-line">
+        ${avatar(leader, "w-full aspect-[3/4] rounded-2xl")}
+        <p class="mt-4 text-sm text-red-600 font-bold">${esc(leader.role)}</p>
+        <p class="text-xl font-black">${esc(fullName(leader))}</p>
+        <p class="text-gray-400 text-sm">${esc(leader.nickname || "")} · ${esc(leader.classroom || "")}</p>
+      </div></a></section>` : ""}
   <section class="max-w-6xl mx-auto px-4 py-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
     ${[["นโยบายหลัก", S.policies.length, "ข้อ"], ["สมาชิกในพรรค", members.length, "คน"], ["ประสบการณ์", expCount, "งาน"]]
       .map(([l, n, u]) => `<div class="rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p class="text-4xl md:text-6xl font-black text-red-600">${n}</p>
@@ -342,6 +343,8 @@ try {
     const th = d.theme || {}, ok = v => /^#[0-9a-fA-F]{6}$/.test(v || "");
     for (const k of ["main", "bg", "accent", "ink", "muted", "paper"]) if (ok(th[k])) document.documentElement.style.setProperty("--" + k, th[k]);
     S.site = { ...DEFAULT_SITE, ...(d.site || {}) };
+    const hi = String(S.site.heroImage ?? "hero.jpg");
+    if (/^[\w.-]+$/.test(hi)) document.documentElement.style.setProperty("--hero-img", `url("images/${hi}")`);
     S.members = (d.members || []).map((m, i) => ({ id: m.id || "m" + (i + 1), ...m })).sort((x, y) => (x.sort ?? 100) - (y.sort ?? 100));
     S.policies = (d.policies || []).map((p, i) => ({ id: "p" + (i + 1), ...p }));
     S.announcements = (d.announcements || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
