@@ -7,7 +7,7 @@
 <meta name="claude:search" content="เว็บหาเสียงของพรรคที่ลงเลือกตั้งสภานักเรียน มีหน้าแรก นโยบายแยกตามฝ่าย รายชื่อสมาชิกพร้อมประวัติ และป๊อปอัปประกาศ โทนสีแดงขาว ฟอนต์ Kanit คล้ายเว็บแคมเปญเลือกตั้ง">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"></script>
 <style type="text/tailwindcss">
-/* สีทั้งเว็บมาจาก 3 ค่า --main --bg --accent (ตั้งได้ใน data.json ส่วน "theme") */
+/* สีทั้งเว็บมาจาก 3 ค่า --main --bg --accent (ตั้งได้ในส่วน "theme" ของ site-data) */
 @theme {
   --color-white: var(--paper);
   --color-red-50: color-mix(in oklab, var(--main) 7%, var(--paper));
@@ -48,6 +48,80 @@
 </style>
 </head>
 <body>
+<!-- ===== ข้อมูลเว็บทั้งหมด: แก้ตรงนี้ ===== -->
+<script type="application/json" id="site-data">
+{
+  "theme": {
+    "main": "#5D0703",
+    "bg": "#EEDCC8",
+    "accent": "#D39B2F"
+  },
+  "site": {
+    "partyName": "ของเรา",
+    "number": "1",
+    "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
+    "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
+    "why": "เพราะเราเชื่อว่าเสียงของนักเรียนทุกคนสำคัญ เราจึงรวมคนจากหลายความถนัดมาทำนโยบายที่ทำได้จริง"
+  },
+  "members": [
+    {
+      "id": "president",
+      "firstName": "ผู้สมัคร",
+      "lastName": "ประธาน",
+      "nickname": "ตัวอย่าง",
+      "classroom": "ม.5/1",
+      "department": "คณะบริหารสูงสุด",
+      "role": "ประธานพรรค",
+      "sort": 1,
+      "image": "",
+      "bio": "ข้อมูลตัวอย่าง แก้ได้ในไฟล์ index.html",
+      "experience": [
+        {
+          "year": "2568",
+          "title": "ตัวอย่างผลงาน",
+          "description": "อธิบายงานที่เคยทำ"
+        }
+      ]
+    },
+    {
+      "id": "vice",
+      "firstName": "ผู้สมัคร",
+      "lastName": "รองประธาน",
+      "nickname": "ตัวอย่าง2",
+      "classroom": "ม.5/2",
+      "department": "คณะบริหารสูงสุด",
+      "role": "รองประธานพรรค",
+      "sort": 2,
+      "image": "",
+      "bio": "",
+      "experience": []
+    }
+  ],
+  "policies": [
+    {
+      "department": "ฝ่ายกิจกรรม",
+      "title": "ประกวด Cover Dance",
+      "description": "เปิดให้นักเรียนจับทีมแข่งเต้น ทีมที่ชนะได้เกียรติบัตร"
+    },
+    {
+      "department": "ฝ่ายวิชาการ",
+      "title": "คลังข้อสอบออนไลน์",
+      "description": "รวบรวมสรุปบทเรียนและข้อสอบเก่าไว้ในเว็บเดียว"
+    },
+    {
+      "department": "ฝ่ายการเงิน",
+      "title": "งบประมาณโปร่งใส",
+      "description": "เปิดเผยรายรับรายจ่ายของสภาทุกเดือน"
+    },
+    {
+      "department": "ฝ่ายสวัสดิการ",
+      "title": "กล่องยาฉุกเฉิน",
+      "description": "มีชุดปฐมพยาบาลพร้อมใช้ที่ห้องสภา"
+    }
+  ],
+  "announcements": []
+}
+</script>
 <canvas id="snow" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
 
 <nav class="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur border-b border-red-50">
@@ -247,10 +321,9 @@ document.addEventListener("click", e => {
   else if (t.dataset.policy) showPolicy(t.dataset.policy);
 });
 
-/* ---------- data: แก้เนื้อหาทั้งหมดที่ไฟล์ data.json ---------- */
-fetch("data.json", { cache: "no-cache" })
-  .then(r => { if (!r.ok) throw 0; return r.json(); })
-  .then(d => {
+/* ---------- data: แก้เนื้อหาทั้งหมดในแท็ก <script id="site-data"> ด้านบนสุดของ body ---------- */
+try {
+  const d = JSON.parse(document.getElementById("site-data").textContent);
     const th = d.theme || {}, ok = v => /^#[0-9a-fA-F]{6}$/.test(v || "");
     for (const k of ["main", "bg", "accent"]) if (ok(th[k])) document.documentElement.style.setProperty("--" + k, th[k]);
     S.site = { ...DEFAULT_SITE, ...(d.site || {}) };
@@ -258,8 +331,7 @@ fetch("data.json", { cache: "no-cache" })
     S.policies = (d.policies || []).map((p, i) => ({ id: "p" + (i + 1), ...p }));
     S.announcements = (d.announcements || []).slice().sort((x, y) => String(y.date).localeCompare(String(x.date)));
     S.loaded = true; render(); maybePopup();
-  })
-  .catch(() => { S.err = "โหลดข้อมูลไม่สำเร็จ ไฟล์นี้ต้องเปิดผ่านเว็บ natthawat56.github.io/student-council-site หรือใช้ไฟล์ student-council.html แทน"; render(); });
+} catch { S.err = "ข้อมูลในไฟล์ผิดรูปแบบ"; render(); }
 
 /* ---------- snow ---------- */
 {
