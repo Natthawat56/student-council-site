@@ -99,20 +99,14 @@
       "id": "president",
       "firstName": "ณัฐวัฒน์",
       "lastName": "ภาคอินทรีย์",
-      "nickname": "",
+      "nickname": "ภูผา",
       "classroom": "ม.4/2",
       "department": "",
       "role": "ประธานนักเรียน",
       "sort": 1,
       "image": "president.jpg",
-      "bio": "ข้อมูลตัวอย่าง แก้ได้ในไฟล์ index.html",
-      "experience": [
-        {
-          "year": "2568",
-          "title": "ตัวอย่างผลงาน",
-          "description": "อธิบายงานที่เคยทำ"
-        }
-      ],
+      "bio": "",
+      "experience": [],
       "row": 1
     },
     {
@@ -192,6 +186,14 @@
     {"id": "admin", "name": "ด้านบริหารทั่วไป", "icon": "settings", "description": "ดูแลการทำงานของสภาให้เป็นระบบ ตรวจสอบได้"},
     {"id": "pr", "name": "ด้านประชาสัมพันธ์", "icon": "megaphone", "description": "แจ้งข่าวโรงเรียนให้ถึงทุกห้อง ไม่มีใครตกข่าว"}
   ],
+  "memberGroups": [
+    {"id": "academic", "name": "ฝ่ายวิชาการ"},
+    {"id": "activity", "name": "ฝ่ายกิจกรรม"},
+    {"id": "pr", "name": "ฝ่ายประชาสัมพันธ์"},
+    {"id": "building", "name": "ฝ่ายอาคารสถานที่และสิ่งแวดล้อม"},
+    {"id": "discipline", "name": "ฝ่ายส่งเสริมวินัยนักเรียน"},
+    {"id": "budget", "name": "ฝ่ายงบประมาณ"}
+  ],
   "policies": [],
   "announcements": []
 }
@@ -255,7 +257,7 @@ const ICONS = {
 };
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-7 md:h-7" aria-hidden="true">${ICONS[n] || ICONS["clipboard-list"]}</svg>`;
 
-const S = { site: { ...DEFAULT_SITE }, members: [], departments: [], policies: [], announcements: [], loaded: false, err: "" };
+const S = { site: { ...DEFAULT_SITE }, members: [], departments: [], policies: [], memberGroups: [], announcements: [], loaded: false, err: "" };
 
 /* ---------- modal ---------- */
 function openModal(html) {
@@ -268,9 +270,6 @@ $("#modal").addEventListener("click", e => { if (!e.target.closest("[data-stop]"
 const modalHeader = t => `<div class="dark border-b-4 gold-line p-5 flex items-center justify-between gap-3">
   <h2 class="text-xl font-black">${esc(t)}</h2>
   <button data-close class="btn w-11 h-11 rounded-full shrink-0" aria-label="ปิด">✕</button></div>`;
-
-const tabs = (list, cur, attr) => `<div class="flex gap-2 overflow-x-auto py-6">${list.map(d =>
-  `<button ${attr}="${esc(d)}" class="shrink-0 px-4 py-2 rounded-full border ${d === cur ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d)}</button>`).join("")}</div>`;
 
 /* ---------- count-up numbers ---------- */
 // Waits at 0, counts up the first time the boxes scroll into view, then stays at the final numbers
@@ -306,9 +305,31 @@ const teamCard = (m, big) => `<a href="#member-${esc(m.id)}" class="block text-l
     ${fullName(m) ? `<p class="font-black ${big ? "text-xl" : "text-sm md:text-lg"}">${esc(fullName(m))}</p>` : ""}
     ${sub(m) ? `<p class="text-gray-400 ${big ? "text-sm" : "text-xs md:text-sm"}">${sub(m)}</p>` : ""}
   </div></a>`;
+const teamRows = () => [1, 2, 3].map(n => S.members.filter(m => m.row === n)).filter(x => x.length)
+  .map((row, i) => `<div data-row class="flex justify-center gap-2 md:gap-8 mt-8">${row.map(m => teamCard(m, i === 0)).join("")}</div>`).join("");
+// side = photo beside the text on every screen size (home page); otherwise it stacks on phones
+const profile = (m, side) => {
+  const h1 = side ? "h2" : "h1", h2 = side ? "h3" : "h2", c = (a, b) => side ? a : b;
+  const head = c("text-lg sm:text-2xl mt-5 sm:mt-10", "text-2xl mt-10");
+  return `<div class="grid ${c("grid-cols-[38%_1fr] gap-4 sm:gap-10 md:grid-cols-[300px_1fr]", "md:grid-cols-[300px_1fr] gap-10")}">
+      <div class="${c("", "max-w-xs")}">${avatar(m, `w-full aspect-[3/4] ${c("rounded-2xl sm:rounded-3xl", "rounded-3xl")} shadow-2xl shadow-red-100`)}</div>
+      <div class="min-w-0">
+        <p class="text-red-600 font-bold ${c("text-sm sm:text-base", "")}">${[m.role || "สมาชิก", m.department].filter(Boolean).map(esc).join(" · ")}</p>
+        <${h1} class="${c("text-xl sm:text-4xl mt-1 sm:mt-2", "text-4xl mt-2")} font-black">${(fullName(m) || m.role).split(" ").map(x => `<span class="inline-block">${esc(x)}</span>`).join(" ")}</${h1}>
+        <p class="text-gray-400 mt-1 ${c("text-sm sm:text-base", "")}">ชื่อเล่น ${esc(m.nickname || "-")} · ห้อง ${esc(m.classroom || "-")}</p>
+        <${h2} class="${head} font-black">เกี่ยวกับฉัน</${h2}>
+        <p class="text-gray-600 mt-3 leading-relaxed min-h-[1.6em]">${nl2br(m.bio)}</p>
+        <${h2} class="${head} font-black">ประสบการณ์<span class="text-red-600 inline-block">การทำงาน</span></${h2}>
+        <ol class="mt-4 border-l-2 gold-line space-y-6 min-h-12">
+          ${(m.experience || []).map(e => `<li class="pl-6 relative"><span class="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-red-300"></span>
+            <p class="text-sm text-red-500 font-bold">${esc(e.year)}</p><p class="font-bold">${esc(e.title)}</p>
+            <p class="text-gray-500">${nl2br(e.description || "")}</p></li>`).join("")}
+        </ol>
+      </div>
+    </div>`;
+};
 function pageHome() {
-  const s = S.site, members = S.members;
-  const rows = [1, 2, 3].map(n => members.filter(m => m.row === n)).filter(x => x.length);
+  const s = S.site, lead = S.members.find(m => m.row === 1);
   const words = (s.marquee || "").split(",").map(w => w.trim()).filter(Boolean);
   const strip = words.length ? [...words, ...words, ...words, ...words].map(w => `<span class="mx-8">${esc(w)} ✦</span>`).join("") : "";
   app.innerHTML = `
@@ -325,10 +346,7 @@ function pageHome() {
     ${s.stats.map(x => `<div class="rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p data-count="${Number(x.value) || 0}" class="text-4xl md:text-6xl font-black text-red-600 tabular-nums">${Number(x.value) || 0}</p>
       <p class="text-gray-600 mt-2 text-sm md:text-base">${esc(x.label)}</p></div>`).join("")}
   </section>` : ""}
-  ${rows.length ? `<section class="max-w-5xl mx-auto px-3 md:px-4 pt-14 text-center">
-    <h2 class="text-3xl md:text-4xl font-black text-gray-900">ทีม<span class="text-red-600">ผู้สมัคร</span></h2>
-    ${rows.map((row, i) => `<div data-row class="flex justify-center gap-2 md:gap-8 mt-8">${row.map(m => teamCard(m, i === 0)).join("")}</div>`).join("")}
-  </section>` : ""}
+  ${lead ? `<section class="max-w-5xl mx-auto px-4 pt-14 md:pt-20">${profile(lead, true)}</section>` : ""}
   <div class="px-4 pt-12 text-center ${s.why ? "" : "pb-20"}">
     <a href="#members" class="btn inline-block px-10 py-5 md:px-16 md:py-7 rounded-xl font-black! text-2xl! md:text-4xl! shadow-xl shadow-black/40 hover:-translate-y-1 transition">ดูสมาชิกของเรา</a>
   </div>
@@ -373,21 +391,20 @@ function showPolicy(id) {
     <button data-close class="mt-6 w-full btn py-3 rounded-full font-bold">เข้าใจแล้ว</button></div>`);
 }
 
-let memberDept = "ทั้งหมด";
-function pageMembers() {
-  const depts = ["ทั้งหมด", ...new Set(S.members.map(m => m.department).filter(Boolean))];
-  if (!depts.includes(memberDept)) memberDept = "ทั้งหมด";
-  const shown = memberDept === "ทั้งหมด" ? S.members : S.members.filter(m => m.department === memberDept);
+// #members = ทีมผู้สมัคร, #members-<id> = สมาชิกของฝ่ายนั้น (กดฝ่ายเดิมซ้ำเพื่อกลับ)
+function pageMembers(id) {
+  const g = S.memberGroups.find(x => x.id === id);
+  const shown = g ? S.members.filter(m => m.department === g.name) : [];
   app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
     <h1 class="text-4xl md:text-5xl font-black">สมาชิก<span class="text-red-600">ในพรรค</span></h1>
-    ${tabs(depts, memberDept, "data-mdept")}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div class="flex flex-wrap gap-2 py-6">${S.memberGroups.map(d => `<a href="#members${d === g ? "" : "-" + esc(d.id)}" ${d === g ? 'aria-current="page"' : ""} class="px-4 py-2 rounded-full border ${d === g ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d.name)}</a>`).join("")}</div>
+    ${g ? `<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
       ${shown.map(m => `<a href="#member-${esc(m.id)}" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:shadow-xl transition">
         <div class="overflow-hidden">${avatar(m, "w-full aspect-[3/4] group-hover:scale-105 transition")}</div>
         <div class="p-4"><p class="text-xs text-red-500 font-bold">${esc(m.role || "")}</p>
-        <p class="font-bold">${esc(fullName(m))}</p><p class="text-sm text-gray-400">${sub(m)}</p></div></a>`).join("")
-        || `<p class="text-gray-400">ไม่พบสมาชิก</p>`}
-    </div></div>`;
+        <p class="font-bold">${esc(fullName(m))}</p><p class="text-sm text-gray-400">${sub(m)}</p></div></a>`).join("")}
+    </div>` : `<div class="max-w-5xl mx-auto">${teamRows()}</div>`}
+  </div>`;
 }
 
 function pageMember(id) {
@@ -395,22 +412,7 @@ function pageMember(id) {
   if (!m) { app.innerHTML = `<p class="text-center py-32 text-gray-400">ไม่พบข้อมูลสมาชิก · <a href="#members" class="text-red-600">กลับหน้ารวม</a></p>`; return; }
   app.innerHTML = `<div class="max-w-5xl mx-auto px-4 py-14">
     <a href="#members" class="text-red-600 font-bold">← กลับหน้ารวมสมาชิก</a>
-    <div class="grid md:grid-cols-[300px_1fr] gap-10 mt-8">
-      <div class="max-w-xs">${avatar(m, "w-full aspect-[3/4] rounded-3xl shadow-2xl shadow-red-100")}</div>
-      <div>
-        <p class="text-red-600 font-bold">${[m.role || "สมาชิก", m.department].filter(Boolean).map(esc).join(" · ")}</p>
-        <h1 class="text-4xl font-black mt-2">${esc(fullName(m) || m.role)}</h1>
-        <p class="text-gray-400 mt-1">ชื่อเล่น ${esc(m.nickname || "-")} · ห้อง ${esc(m.classroom || "-")}</p>
-        <h2 class="text-2xl font-black mt-10">เกี่ยวกับฉัน</h2>
-        <p class="text-gray-600 mt-3 leading-relaxed">${m.bio ? nl2br(m.bio) : "ไม่มีข้อมูลแนะนำตัว"}</p>
-        <h2 class="text-2xl font-black mt-10">ประสบการณ์<span class="text-red-600">การทำงาน</span></h2>
-        <ol class="mt-4 border-l-2 gold-line space-y-6">
-          ${(m.experience || []).map(e => `<li class="pl-6 relative"><span class="absolute -left-[7px] top-2 w-3 h-3 rounded-full bg-red-300"></span>
-            <p class="text-sm text-red-500 font-bold">${esc(e.year)}</p><p class="font-bold">${esc(e.title)}</p>
-            <p class="text-gray-500">${nl2br(e.description || "")}</p></li>`).join("") || `<li class="pl-6 text-gray-400">ไม่มีข้อมูลประสบการณ์</li>`}
-        </ol>
-      </div>
-    </div></div>`;
+    <div class="mt-8">${profile(m)}</div></div>`;
 }
 
 /* ---------- announcements popup ---------- */
@@ -430,7 +432,7 @@ function maybePopup() {
 /* ---------- router ---------- */
 function render() {
   const h = location.hash.slice(1);
-  const r = h.startsWith("member-") ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
+  const r = /^members?-/.test(h) ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-lg ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
   $("#brand").textContent = $("#footName").textContent = "พรรค" + S.site.partyName;
   const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
@@ -444,15 +446,14 @@ function render() {
   else if (h === "policies") pagePolicies();
   else if (h.startsWith("policies-")) pageDept(h.slice(9));
   else if (h === "members") pageMembers();
+  else if (h.startsWith("members-")) pageMembers(h.slice(8));
   else pageHome();
 }
 addEventListener("hashchange", () => { closeModal(); scrollTo(0, 0); render(); });
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-mdept],[data-policy]");
-  if (!t) return;
-  if (t.dataset.mdept != null) { memberDept = t.dataset.mdept; pageMembers(); }
-  else if (t.dataset.policy) showPolicy(t.dataset.policy);
+  const t = e.target.closest("[data-policy]");
+  if (t) showPolicy(t.dataset.policy);
 });
 
 /* ---------- data: แก้เนื้อหาทั้งหมดในแท็ก <script id="site-data"> ด้านบนสุดของ body ---------- */
@@ -462,6 +463,7 @@ try {
     for (const k of ["main", "bg", "accent", "ink", "muted", "paper"]) if (ok(th[k])) document.documentElement.style.setProperty("--" + k, th[k]);
     S.site = { ...DEFAULT_SITE, ...(d.site || {}) };
     S.departments = d.departments || [];
+    S.memberGroups = d.memberGroups || [];
     const hi = String(S.site.heroImage ?? "hero.jpg");
     if (/^[\w.-]+$/.test(hi)) document.documentElement.style.setProperty("--hero-img", `url("images/${hi}")`);
     S.members = (d.members || []).map((m, i) => ({ id: m.id || "m" + (i + 1), ...m })).sort((x, y) => (x.sort ?? 100) - (y.sort ?? 100));
