@@ -276,28 +276,29 @@ const tabs = (list, cur, attr) => `<div class="flex gap-2 overflow-x-auto py-6">
   `<button ${attr}="${esc(d)}" class="shrink-0 px-4 py-2 rounded-full border ${d === cur ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d)}</button>`).join("")}</div>`;
 
 /* ---------- count-up numbers ---------- */
-// Waits at 0, counts up once the boxes scroll into view, resets when they leave so it replays.
+// Waits at 0, counts up the first time the boxes scroll into view, then stays at the final numbers
+// (also after switching pages; a reload starts over).
 // Runs even with reduced motion on: only the digits change, nothing moves on screen.
+let counted = false;
 function countUp() {
   const box = $("#stats");
-  if (!box || !("IntersectionObserver" in window)) return;
+  if (!box || counted || !("IntersectionObserver" in window)) return;
   const nums = [...box.querySelectorAll("[data-count]")];
   const show = k => nums.forEach(n => n.textContent = Math.round(n.dataset.count * k));
-  let raf = 0, running = false;
   show(0);
-  new IntersectionObserver(es => {
-    const e = es[es.length - 1];
-    if (!e.isIntersecting) { cancelAnimationFrame(raf); running = false; show(0); return; }
-    if (running || e.intersectionRatio < .5) return;
-    running = true;
+  const io = new IntersectionObserver(es => {
+    if (es[es.length - 1].intersectionRatio < .5) return;
+    io.disconnect();
+    counted = true;
     let t0 = 0;
-    raf = requestAnimationFrame(function step(t) {
+    requestAnimationFrame(function step(t) {
       t0 ||= t;
       const k = Math.min(1, (t - t0) / 2500);
       show(1 - (1 - k) ** 2);
-      if (k < 1) raf = requestAnimationFrame(step);
+      if (k < 1) requestAnimationFrame(step);
     });
-  }, { threshold: [0, .5] }).observe(box);
+  }, { threshold: .5 });
+  io.observe(box);
 }
 
 /* ---------- pages ---------- */
