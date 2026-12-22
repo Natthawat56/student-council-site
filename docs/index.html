@@ -84,7 +84,7 @@
     "partyName": "ควยตะวัน",
     "number": "1",
     "heroImage": "hero.jpg",
-    "instagram": "",
+    "instagram": ["nxttxawat_pp", "peerawitv14"],
     "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
     "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
     "why": "เพราะเราเชื่อว่าเสียงของนักเรียนทุกคนสำคัญ เราจึงรวมคนจากหลายความถนัดมาทำนโยบายที่ทำได้จริง"
@@ -157,9 +157,12 @@
       <a href="#" class="nav px-2 md:px-3 py-2 rounded-full" data-r="home">หน้าแรก</a>
       <a href="#policies" class="nav px-2 md:px-3 py-2 rounded-full" data-r="policies">นโยบาย</a>
       <a href="#members" class="nav px-2 md:px-3 py-2 rounded-full" data-r="members">สมาชิก</a>
-      <a id="igLink" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" class="nav-off rounded-full w-10 h-10 grid place-items-center">
+      <details id="igMenu" class="relative">
+        <summary aria-label="Instagram" title="Instagram" class="nav-off rounded-full w-10 h-10 grid place-items-center cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
-      </a>
+        </summary>
+        <div id="igList" class="navbar absolute right-0 top-12 min-w-44 rounded-xl border-2 gold-line p-1 shadow-xl"></div>
+      </details>
     </div>
   </div>
 </nav>
@@ -327,8 +330,10 @@ function render() {
   const r = h.startsWith("member-") ? "members" : (h || "home");
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-full ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
   $("#brand").textContent = $("#footName").textContent = "พรรค" + S.site.partyName;
-  const ig = String(S.site.instagram ?? "").replace(/^@/, "");
-  $("#igLink").href = "https://www.instagram.com/" + (/^[\w.]+$/.test(ig) ? ig + "/" : "");
+  const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
+  $("#igMenu").hidden = !igs.length;
+  $("#igMenu").open = false;
+  $("#igList").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off block px-4 py-3 rounded-lg whitespace-nowrap">@${x}</a>`).join("");
   document.title = "พรรค" + S.site.partyName;
   if (S.err) { app.innerHTML = `<p class="text-center py-32 text-gray-500 px-4">${esc(S.err)}</p>`; return; }
   if (!S.loaded) return;
@@ -379,6 +384,7 @@ try {
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tick();
 }
 }
+document.addEventListener("click", e => { const m = document.getElementById("igMenu"); if (!e.target.closest("summary") || !m.contains(e.target)) m.open = false; });
 </script>
 </body>
 </html>
