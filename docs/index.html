@@ -330,10 +330,10 @@ function pageHome() {
     ${rows.map((row, i) => `<div data-row class="flex justify-center gap-2 md:gap-8 mt-8">${row.map(m => teamCard(m, i === 0)).join("")}</div>`).join("")}
   </section>` : ""}
   <div class="px-4 pt-12 text-center ${s.why ? "" : "pb-20"}">
-    <a href="#members" class="btn inline-block px-7 py-4 rounded-lg font-bold text-lg shadow-lg shadow-black/30">ดูสมาชิกของเรา</a>
+    <a href="#members" class="btn inline-block px-10 py-5 md:px-16 md:py-7 rounded-xl font-black! text-2xl! md:text-4xl! shadow-xl shadow-black/40 hover:-translate-y-1 transition">ดูสมาชิกของเรา</a>
   </div>
   ${s.why ? `<section id="why" class="max-w-4xl mx-auto px-4 pt-28 md:pt-36 pb-10 text-center">
-    <h2 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight">ทำไมต้อง <span class="text-red-600">${esc(s.partyName)}</span><span class="inline-block ml-2 md:ml-3 text-5xl md:text-6xl leading-none">?</span></h2>
+    <h2 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight">ทำไมต้อง <span class="text-red-600">${esc(s.partyName)}</span><span class="inline-block ml-2 md:ml-3">?</span></h2>
     <p class="text-gray-500 mt-1 text-lg leading-relaxed">${nl2br(s.why)}</p></section>` : ""}`;
   countUp();
 }
