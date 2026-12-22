@@ -101,7 +101,7 @@
       "lastName": "ภาคอินทรีย์",
       "nickname": "",
       "classroom": "ม.4/2",
-      "department": "คณะบริหารสูงสุด",
+      "department": "",
       "role": "ประธานนักเรียน",
       "sort": 1,
       "image": "president.jpg",
@@ -121,7 +121,7 @@
       "lastName": "",
       "nickname": "",
       "classroom": "ม.4/...",
-      "department": "คณะบริหารสูงสุด",
+      "department": "",
       "role": "รองประธานนักเรียน",
       "row": 2,
       "sort": 2,
@@ -135,7 +135,7 @@
       "lastName": "",
       "nickname": "",
       "classroom": "ม.4/...",
-      "department": "คณะบริหารสูงสุด",
+      "department": "",
       "role": "เลขานุการ",
       "row": 2,
       "sort": 3,
@@ -149,7 +149,7 @@
       "lastName": "",
       "nickname": "",
       "classroom": "ม.4/...",
-      "department": "คณะบริหารสูงสุด",
+      "department": "",
       "role": "รองประธานนักเรียน",
       "row": 2,
       "sort": 4,
@@ -163,7 +163,7 @@
       "lastName": "",
       "nickname": "",
       "classroom": "ม.4/...",
-      "department": "คณะบริหารสูงสุด",
+      "department": "",
       "role": "ผู้ช่วยเลขานุการ",
       "row": 3,
       "sort": 5,
@@ -177,7 +177,7 @@
       "lastName": "",
       "nickname": "",
       "classroom": "ม.4/...",
-      "department": "คณะบริหารสูงสุด",
+      "department": "",
       "role": "เหรัญญิก",
       "row": 3,
       "sort": 6,
@@ -386,7 +386,7 @@ function pageMember(id) {
     <div class="grid md:grid-cols-[300px_1fr] gap-10 mt-8">
       <div class="max-w-xs">${avatar(m, "w-full aspect-[3/4] rounded-3xl shadow-2xl shadow-red-100")}</div>
       <div>
-        <p class="text-red-600 font-bold">${esc(m.role || "สมาชิก")} · ${esc(m.department || "ไม่ระบุฝ่าย")}</p>
+        <p class="text-red-600 font-bold">${[m.role || "สมาชิก", m.department].filter(Boolean).map(esc).join(" · ")}</p>
         <h1 class="text-4xl font-black mt-2">${esc(fullName(m) || m.role)}</h1>
         <p class="text-gray-400 mt-1">ชื่อเล่น ${esc(m.nickname || "-")} · ห้อง ${esc(m.classroom || "-")}</p>
         <h2 class="text-2xl font-black mt-10">เกี่ยวกับฉัน</h2>
