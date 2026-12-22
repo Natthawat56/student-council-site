@@ -186,6 +186,16 @@
       "experience": []
     }
   ],
+  "departments": [
+    {"id": "admin", "name": "ฝ่ายบริหาร", "icon": "settings", "description": "ดูแลการทำงานของสภาให้เป็นระบบ ตรวจสอบได้"},
+    {"id": "activity", "name": "ฝ่ายกิจกรรม", "icon": "users", "description": "จัดกิจกรรมที่นักเรียนอยากมาร่วมจริงๆ"},
+    {"id": "finance", "name": "ฝ่ายการเงิน", "icon": "wallet", "description": "ดูแลงบของสภา ใช้คุ้มค่าและเปิดเผยทุกบาท"},
+    {"id": "pr", "name": "ฝ่ายประชาสัมพันธ์", "icon": "megaphone", "description": "แจ้งข่าวโรงเรียนให้ถึงทุกห้อง ไม่มีใครตกข่าว"},
+    {"id": "academic", "name": "ฝ่ายวิชาการ", "icon": "book-open", "description": "ช่วยให้การเรียนและการเตรียมสอบง่ายขึ้น"},
+    {"id": "secretary", "name": "ฝ่ายเลขานุการ", "icon": "clipboard-list", "description": "จดบันทึกการประชุมและติดตามงานของทุกฝ่าย"},
+    {"id": "sport", "name": "ฝ่ายกีฬา", "icon": "trophy", "description": "สนับสนุนการแข่งขันและการออกกำลังกาย"},
+    {"id": "welfare", "name": "ฝ่ายสวัสดิการ", "icon": "heart", "description": "ดูแลความเป็นอยู่ของนักเรียนในโรงเรียน"}
+  ],
   "policies": [
     {
       "department": "ฝ่ายกิจกรรม",
@@ -242,7 +252,6 @@
 
 <script>
 {
-const DEPARTMENTS = ["คณะบริหารสูงสุด","ฝ่ายบริหาร","ฝ่ายกิจกรรม","ฝ่ายวิชาการ","ฝ่ายการเงิน","ฝ่ายประชาสัมพันธ์","ฝ่ายเลขานุการ","ฝ่ายกีฬา","ฝ่ายสวัสดิการ"];
 const ROLES = ["ประธานนักเรียน","รองประธานนักเรียน","เลขานุการ","ผู้ช่วยเลขานุการ","เหรัญญิก","กรรมการ"];
 const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", why:"", marquee:"" };
 
@@ -258,7 +267,20 @@ const avatar = (m, cls) => m.image
   ? `<img src="${esc(imgUrl(m.image))}" alt="${esc(fullName(m))}" class="${cls} object-cover">`
   : `<div class="${cls}" style="background:color-mix(in oklab,var(--bg) 85%,var(--muted))"></div>`;
 
-const S = { site: { ...DEFAULT_SITE }, members: [], policies: [], announcements: [], loaded: false, err: "" };
+/* icons: Lucide (ISC License, lucide.dev) */
+const ICONS = {
+  "settings": "<path d='M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915'/><circle cx='12' cy='12' r='3'/>",
+  "users": "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><path d='M16 3.128a4 4 0 0 1 0 7.744'/><path d='M22 21v-2a4 4 0 0 0-3-3.87'/><circle cx='9' cy='7' r='4'/>",
+  "wallet": "<path d='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1'/><path d='M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'/>",
+  "megaphone": "<path d='M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'/><path d='M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14'/><path d='M8 6v8'/>",
+  "book-open": "<path d='M12 5v16'/><path d='M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z'/>",
+  "clipboard-list": "<rect width='8' height='4' x='8' y='2' rx='1' ry='1'/><path d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/><path d='M12 11h4'/><path d='M12 16h4'/><path d='M8 11h.01'/><path d='M8 16h.01'/>",
+  "trophy": "<path d='M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2'/><path d='M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2'/><path d='M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3'/><path d='M4 22h16'/><path d='M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z'/><path d='M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3'/>",
+  "heart": "<path d='M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5'/>"
+};
+const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 md:w-7 md:h-7" aria-hidden="true">${ICONS[n] || ICONS["clipboard-list"]}</svg>`;
+
+const S = { site: { ...DEFAULT_SITE }, members: [], departments: [], policies: [], announcements: [], loaded: false, err: "" };
 
 /* ---------- modal ---------- */
 function openModal(html) {
@@ -338,20 +360,32 @@ function pageHome() {
   countUp();
 }
 
-let policyDept = "ทั้งหมด";
+const deptIcon = d => `<span class="grid place-items-center w-12 h-12 md:w-14 md:h-14 rounded-2xl text-red-600 shrink-0" style="background:color-mix(in oklab,var(--accent) 22%,var(--paper))">${icon(d.icon)}</span>`;
 function pagePolicies() {
-  const depts = ["ทั้งหมด", ...new Set(S.policies.map(p => p.department))];
-  if (!depts.includes(policyDept)) policyDept = "ทั้งหมด";
-  const shown = policyDept === "ทั้งหมด" ? S.policies : S.policies.filter(p => p.department === policyDept);
   app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
     <h1 class="text-4xl md:text-5xl font-black">นโยบาย<span class="text-red-600">พรรค</span></h1>
-    ${tabs(depts, policyDept, "data-pdept")}
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      ${shown.map(p => `<button data-policy="${esc(p.id)}" class="text-left bg-white border border-gray-100 border-l-4 hover:border-red-300 hover:shadow-xl transition rounded-3xl p-6" style="border-left-color:var(--accent)">
-        <p class="text-xs text-red-500 font-bold">${esc(p.department)}</p>
-        <h3 class="text-xl font-bold mt-2">${esc(p.title)}</h3>
-        <p class="text-gray-500 mt-2 line-clamp-2">${esc(p.description)}</p>
-        <p class="text-red-600 text-sm font-bold mt-4">อ่านเพิ่มเติม →</p></button>`).join("") || `<p class="text-gray-400">ยังไม่มีนโยบาย</p>`}
+    <p class="text-gray-500 mt-3">เลือกฝ่ายเพื่อดูนโยบาย</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-8">
+      ${S.departments.map(d => `<a href="#policies-${esc(d.id)}" class="flex flex-col bg-white border-2 border-gray-100 hover:border-[var(--accent)] hover:shadow-xl hover:-translate-y-1 transition rounded-3xl p-4 md:p-6">
+        ${deptIcon(d)}
+        <h2 class="text-lg md:text-xl font-black mt-5">${esc(d.name)}</h2>
+        <p class="text-gray-500 mt-2 mb-5 text-sm md:text-base">${esc(d.description)}</p>
+        <p class="text-red-600 text-sm font-bold mt-auto">ดูนโยบาย <span aria-hidden="true">›</span></p></a>`).join("")}
+    </div></div>`;
+}
+function pageDept(id) {
+  const d = S.departments.find(x => x.id === id);
+  if (!d) return pagePolicies();
+  const shown = S.policies.filter(p => p.department === d.name);
+  app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
+    <a href="#policies" class="text-red-600 font-bold">← กลับไปทุกฝ่าย</a>
+    <div class="flex items-center gap-4 mt-8">${deptIcon(d)}
+      <div><h1 class="text-3xl md:text-5xl font-black">${esc(d.name)}</h1><p class="text-gray-500 mt-1">${esc(d.description)}</p></div></div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+      ${shown.map(p => `<button data-policy="${esc(p.id)}" class="flex flex-col text-left bg-white border border-gray-100 border-l-4 hover:shadow-xl transition rounded-3xl p-6" style="border-left-color:var(--accent)">
+        <h2 class="text-xl font-bold">${esc(p.title)}</h2>
+        <p class="text-gray-500 mt-2 mb-4 line-clamp-2">${esc(p.description)}</p>
+        <p class="text-red-600 text-sm font-bold mt-auto">อ่านเพิ่มเติม →</p></button>`).join("") || `<p class="text-gray-500">ยังไม่มีนโยบายของฝ่ายนี้</p>`}
     </div></div>`;
 }
 function showPolicy(id) {
@@ -418,7 +452,7 @@ function maybePopup() {
 /* ---------- router ---------- */
 function render() {
   const h = location.hash.slice(1);
-  const r = h.startsWith("member-") ? "members" : (h || "home");
+  const r = h.startsWith("member-") ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-lg ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
   $("#brand").textContent = $("#footName").textContent = "พรรค" + S.site.partyName;
   const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
@@ -430,16 +464,16 @@ function render() {
   if (!S.loaded) return;
   if (h.startsWith("member-")) pageMember(h.slice(7));
   else if (h === "policies") pagePolicies();
+  else if (h.startsWith("policies-")) pageDept(h.slice(9));
   else if (h === "members") pageMembers();
   else pageHome();
 }
 addEventListener("hashchange", () => { closeModal(); scrollTo(0, 0); render(); });
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-pdept],[data-mdept],[data-policy]");
+  const t = e.target.closest("[data-mdept],[data-policy]");
   if (!t) return;
-  if (t.dataset.pdept != null) { policyDept = t.dataset.pdept; pagePolicies(); }
-  else if (t.dataset.mdept != null) { memberDept = t.dataset.mdept; pageMembers(); }
+  if (t.dataset.mdept != null) { memberDept = t.dataset.mdept; pageMembers(); }
   else if (t.dataset.policy) showPolicy(t.dataset.policy);
 });
 
@@ -449,6 +483,7 @@ try {
     const th = d.theme || {}, ok = v => /^#[0-9a-fA-F]{6}$/.test(v || "");
     for (const k of ["main", "bg", "accent", "ink", "muted", "paper"]) if (ok(th[k])) document.documentElement.style.setProperty("--" + k, th[k]);
     S.site = { ...DEFAULT_SITE, ...(d.site || {}) };
+    S.departments = d.departments || [];
     const hi = String(S.site.heroImage ?? "hero.jpg");
     if (/^[\w.-]+$/.test(hi)) document.documentElement.style.setProperty("--hero-img", `url("images/${hi}")`);
     S.members = (d.members || []).map((m, i) => ({ id: m.id || "m" + (i + 1), ...m })).sort((x, y) => (x.sort ?? 100) - (y.sort ?? 100));
