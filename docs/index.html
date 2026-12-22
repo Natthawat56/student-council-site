@@ -43,7 +43,7 @@
     background-image:linear-gradient(90deg,color-mix(in oklab,var(--main) 88%,transparent) 0%,color-mix(in oklab,var(--main) 60%,transparent) 55%,color-mix(in oklab,var(--ink) 35%,transparent) 100%),
       linear-gradient(0deg,color-mix(in oklab,var(--ink) 90%,transparent) 0%,transparent 45%),var(--hero-img,none);
     background-size:cover;background-position:center}
-  .hero::before{content:"";position:absolute;top:0;bottom:0;left:-220px;right:0;pointer-events:none;opacity:var(--pattern-opacity,.10);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='%23EEDCC8'%3E%3Crect x='1.5' y='1.5' width='97.0' height='97.0'/%3E%3Crect x='1.5' y='101.5' width='97.0' height='97.0'/%3E%3Crect x='101.5' y='1.5' width='97.0' height='97.0'/%3E%3Crect x='101.5' y='101.5' width='97.0' height='97.0'/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 220px repeat;will-change:transform;animation:pattern-slide 6s linear infinite}
+  .hero::before{content:"";position:absolute;top:0;bottom:0;left:-220px;right:0;pointer-events:none;opacity:var(--pattern-opacity,.10);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cpath fill='%23EEDCC8' d='M50.0,1.5H98.5V50.0A48.5,48.5 0 0 1 50.0,98.5H1.5V50.0A48.5,48.5 0 0 1 50.0,1.5ZM1.5,101.5H50.0A48.5,48.5 0 0 1 98.5,150.0V198.5H50.0A48.5,48.5 0 0 1 1.5,150.0V101.5ZM101.5,1.5H150.0A48.5,48.5 0 0 1 198.5,50.0V98.5H150.0A48.5,48.5 0 0 1 101.5,50.0V1.5ZM150.0,101.5H198.5V150.0A48.5,48.5 0 0 1 150.0,198.5H101.5V150.0A48.5,48.5 0 0 1 150.0,101.5Z'/%3E%3C/svg%3E") 0 0/220px 220px repeat;will-change:transform;animation:pattern-slide 6s linear infinite}
   @-webkit-keyframes pattern-slide{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(220px,0,0)}}
   @keyframes pattern-slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(220px,0,0)}}
   @media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
@@ -150,7 +150,7 @@
 <canvas id="snow" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
 
 <nav class="dark navbar fixed top-0 inset-x-0 z-50 border-b-4 gold-line">
-  <div class="w-full px-4 md:px-8 h-16 flex items-center justify-between gap-2">
+  <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
     <a href="#" class="font-black text-lg md:text-xl gold truncate" id="brand">พรรคของเรา</a>
     <div class="flex gap-1 text-sm md:text-base shrink-0">
       <a href="#" class="nav px-3 py-2 rounded-full" data-r="home">หน้าแรก</a>
