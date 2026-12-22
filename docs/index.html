@@ -32,7 +32,7 @@
   .dark{background:var(--main);color:var(--bg)}
   .gold{color:var(--accent)}
   .soft{color:color-mix(in oklab,var(--bg) 82%,var(--main))}
-  .btn{background:var(--accent);color:var(--ink);transition:filter .2s}
+  .btn{background:var(--accent);color:var(--ink);transition:filter .2s,translate .2s}
   .btn:hover{filter:brightness(1.08)}
   .btn-ghost{border:2px solid var(--accent);color:var(--bg)}
   .btn-ghost:hover{background:color-mix(in oklab,var(--accent) 18%,transparent)}
@@ -317,7 +317,7 @@ function pageHome() {
       <p class="soft text-base md:text-lg mb-3">พรรคผู้สมัครสภานักเรียน · เบอร์ ${esc(s.number)}</p>
       <h1 class="hero-title font-black uppercase">${esc(s.partyName)}</h1>
       ${s.slogan ? `<p class="text-xl md:text-3xl mt-6">${esc(s.slogan)}</p>` : ""}
-      <a href="#policies" class="btn inline-block mt-10 px-7 py-4 rounded-lg font-bold text-lg shadow-lg shadow-black/30">ดูนโยบายของเรา</a>
+      <a href="#policies" class="btn inline-block mt-10 px-7 py-4 rounded-lg font-bold text-lg shadow-lg shadow-black/30 hover:-translate-y-1">ดูนโยบายของเรา</a>
     </div>
   </section>
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
