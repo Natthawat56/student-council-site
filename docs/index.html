@@ -112,10 +112,10 @@
     },
     {
       "id": "vice1",
-      "firstName": "",
-      "lastName": "",
-      "nickname": "",
-      "classroom": "",
+      "firstName": "ผู้สมัคร",
+      "lastName": "รองประธาน",
+      "nickname": "ตัวอย่าง",
+      "classroom": "ม.5/1",
       "department": "คณะบริหารสูงสุด",
       "role": "รองประธานนักเรียน",
       "row": 2,
@@ -126,10 +126,10 @@
     },
     {
       "id": "secretary",
-      "firstName": "",
-      "lastName": "",
-      "nickname": "",
-      "classroom": "",
+      "firstName": "ผู้สมัคร",
+      "lastName": "เลขานุการ",
+      "nickname": "ตัวอย่าง",
+      "classroom": "ม.5/1",
       "department": "คณะบริหารสูงสุด",
       "role": "เลขานุการ",
       "row": 2,
@@ -140,10 +140,10 @@
     },
     {
       "id": "vice2",
-      "firstName": "",
-      "lastName": "",
-      "nickname": "",
-      "classroom": "",
+      "firstName": "ผู้สมัคร",
+      "lastName": "รองประธาน",
+      "nickname": "ตัวอย่าง",
+      "classroom": "ม.5/1",
       "department": "คณะบริหารสูงสุด",
       "role": "รองประธานนักเรียน",
       "row": 2,
@@ -154,10 +154,10 @@
     },
     {
       "id": "assistant-secretary",
-      "firstName": "",
-      "lastName": "",
-      "nickname": "",
-      "classroom": "",
+      "firstName": "ผู้สมัคร",
+      "lastName": "ผู้ช่วยเลขานุการ",
+      "nickname": "ตัวอย่าง",
+      "classroom": "ม.5/1",
       "department": "คณะบริหารสูงสุด",
       "role": "ผู้ช่วยเลขานุการ",
       "row": 3,
@@ -168,10 +168,10 @@
     },
     {
       "id": "treasurer",
-      "firstName": "",
-      "lastName": "",
-      "nickname": "",
-      "classroom": "",
+      "firstName": "ผู้สมัคร",
+      "lastName": "เหรัญญิก",
+      "nickname": "ตัวอย่าง",
+      "classroom": "ม.5/1",
       "department": "คณะบริหารสูงสุด",
       "role": "เหรัญญิก",
       "row": 3,
@@ -251,8 +251,7 @@ const fullName = m => `${m.firstName || ""} ${m.lastName || ""}`.trim();
 const sub = m => [m.nickname, m.classroom].filter(Boolean).map(esc).join(" · ");
 const avatar = (m, cls) => m.image
   ? `<img src="${esc(imgUrl(m.image))}" alt="${esc(fullName(m))}" class="${cls} object-cover">`
-  : !(m.nickname || m.firstName) ? `<div class="${cls}" style="background:color-mix(in oklab,var(--bg) 85%,var(--muted))"></div>`
-  : `<div class="${cls} bg-red-100 text-red-500 flex items-center justify-center text-4xl font-black">${esc((m.nickname || m.firstName || "?")[0])}</div>`;
+  : `<div class="${cls}" style="background:color-mix(in oklab,var(--bg) 85%,var(--muted))"></div>`;
 
 const S = { site: { ...DEFAULT_SITE }, members: [], policies: [], announcements: [], loaded: false, err: "" };
 
@@ -275,9 +274,9 @@ const tabs = (list, cur, attr) => `<div class="flex gap-2 overflow-x-auto py-6">
 const teamCard = (m, big) => `<a href="#member-${esc(m.id)}" class="block text-left ${big ? "float w-64 md:w-72" : "w-[31%] max-w-60"}">
   <div class="h-full bg-white text-gray-900 border-4 gold-line shadow-xl shadow-black/20 ${big ? "rounded-3xl p-4" : "rounded-2xl p-2 md:p-4"}">
     ${avatar(m, `w-full aspect-[3/4] ${big ? "rounded-2xl" : "rounded-xl"}`)}
-    <p class="text-red-600 font-bold ${big ? "mt-4 text-sm" : "mt-2 md:mt-4 text-xs md:text-base text-center"}">${esc(m.role)}</p>
-    ${fullName(m) ? `<p class="font-black ${big ? "text-xl" : "text-sm md:text-lg text-center"}">${esc(fullName(m))}</p>` : ""}
-    ${sub(m) ? `<p class="text-gray-400 ${big ? "text-sm" : "text-xs md:text-sm text-center"}">${sub(m)}</p>` : ""}
+    <p class="text-red-600 font-bold ${big ? "mt-4 text-sm" : "mt-2 md:mt-4 text-xs md:text-base"}">${esc(m.role)}</p>
+    ${fullName(m) ? `<p class="font-black ${big ? "text-xl" : "text-sm md:text-lg"}">${esc(fullName(m))}</p>` : ""}
+    ${sub(m) ? `<p class="text-gray-400 ${big ? "text-sm" : "text-xs md:text-sm"}">${sub(m)}</p>` : ""}
   </div></a>`;
 function pageHome() {
   const s = S.site, members = S.members;
