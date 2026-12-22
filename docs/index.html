@@ -43,7 +43,10 @@
     background-image:linear-gradient(90deg,color-mix(in oklab,var(--main) 88%,transparent) 0%,color-mix(in oklab,var(--main) 60%,transparent) 55%,color-mix(in oklab,var(--ink) 35%,transparent) 100%),
       linear-gradient(0deg,color-mix(in oklab,var(--ink) 90%,transparent) 0%,transparent 45%),var(--hero-img,none);
     background-size:cover;background-position:center}
-  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--pattern-opacity,.16);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cpath fill='%23EEDCC8' d='M50.0,1.5H98.5V50.0A48.5,48.5 0 0 1 50.0,98.5H1.5V50.0A48.5,48.5 0 0 1 50.0,1.5ZM1.5,101.5H50.0A48.5,48.5 0 0 1 98.5,150.0V198.5H50.0A48.5,48.5 0 0 1 1.5,150.0V101.5ZM101.5,1.5H150.0A48.5,48.5 0 0 1 198.5,50.0V98.5H150.0A48.5,48.5 0 0 1 101.5,50.0V1.5ZM150.0,101.5H198.5V150.0A48.5,48.5 0 0 1 150.0,198.5H101.5V150.0A48.5,48.5 0 0 1 150.0,101.5Z'/%3E%3C/svg%3E") 0 0/clamp(160px,22vw,320px) repeat}
+  .hero{--tile:clamp(160px,22vw,320px)}
+  .hero::before{content:"";position:absolute;top:0;bottom:0;left:calc(-1 * var(--tile));right:0;pointer-events:none;opacity:var(--pattern-opacity,.10);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cpath fill='%23EEDCC8' d='M50.0,1.5H98.5V50.0A48.5,48.5 0 0 1 50.0,98.5H1.5V50.0A48.5,48.5 0 0 1 50.0,1.5ZM1.5,101.5H50.0A48.5,48.5 0 0 1 98.5,150.0V198.5H50.0A48.5,48.5 0 0 1 1.5,150.0V101.5ZM101.5,1.5H150.0A48.5,48.5 0 0 1 198.5,50.0V98.5H150.0A48.5,48.5 0 0 1 101.5,50.0V1.5ZM150.0,101.5H198.5V150.0A48.5,48.5 0 0 1 150.0,198.5H101.5V150.0A48.5,48.5 0 0 1 150.0,101.5Z'/%3E%3C/svg%3E") 0 0/var(--tile) repeat;will-change:transform;animation:pattern-slide 9s linear infinite}
+  @keyframes pattern-slide{from{transform:translateX(0)}to{transform:translateX(var(--tile))}}
+  @media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
   .hero-title{font-size:clamp(56px,12vw,140px);line-height:.95;color:var(--bg);letter-spacing:-.01em;overflow-wrap:anywhere}
   .nav-off{color:var(--bg)}
   .nav-off:hover{background:color-mix(in oklab,var(--ink) 80%,white)}
