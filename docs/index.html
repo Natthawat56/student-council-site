@@ -86,9 +86,9 @@
     "heroImage": "hero.jpg",
     "instagram": ["nxttxawat_pp", "peerawitv14"],
     "stats": [
-      { "label": "นโยบายทั้งหมด", "value": 20, "unit": "ข้อ" },
-      { "label": "สมาชิกในพรรค", "value": 32, "unit": "คน" },
-      { "label": "ผลงานทั้งหมด", "value": 10, "unit": "งาน" }
+      { "label": "นโยบายทั้งหมด", "value": 20 },
+      { "label": "สมาชิกในพรรค", "value": 32 },
+      { "label": "ผลงานทั้งหมด", "value": 10 }
     ],
     "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
     "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
@@ -326,7 +326,7 @@ function pageHome() {
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
   ${s.stats?.length ? `<section id="stats" class="max-w-6xl mx-auto px-4 pt-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
     ${s.stats.map(x => `<div class="rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p data-count="${Number(x.value) || 0}" class="text-4xl md:text-6xl font-black text-red-600 tabular-nums">${Number(x.value) || 0}</p>
-      <p class="text-gray-600 mt-2 text-sm md:text-base">${esc(x.label)} <span class="text-gray-400">${esc(x.unit)}</span></p></div>`).join("")}
+      <p class="text-gray-600 mt-2 text-sm md:text-base">${esc(x.label)}</p></div>`).join("")}
   </section>` : ""}
   ${rows.length ? `<section class="max-w-5xl mx-auto px-3 md:px-4 pt-14 text-center">
     <h2 class="text-3xl md:text-4xl font-black text-gray-900">ทีม<span class="text-red-600">ผู้สมัคร</span></h2>
