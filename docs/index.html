@@ -348,7 +348,6 @@ function pagePolicies() {
         <p class="text-red-600 text-sm font-bold mt-auto">ดูนโยบาย <span aria-hidden="true">›</span></p></a>`).join("")}
     </div></div>`;
 }
-const POLICY_SLOTS = 6; // ช่องว่างจะถูกแทนที่ทีละช่องเมื่อใส่นโยบายใน "policies"
 function pageDept(id) {
   const d = S.departments.find(x => x.id === id);
   if (!d) return pagePolicies();
@@ -361,8 +360,7 @@ function pageDept(id) {
       ${shown.map(p => `<button data-policy="${esc(p.id)}" class="flex flex-col text-left bg-white border border-gray-100 border-l-4 hover:shadow-xl transition rounded-3xl p-6" style="border-left-color:var(--accent)">
         <h2 class="text-xl font-bold">${esc(p.title)}</h2>
         <p class="text-gray-500 mt-2 mb-4 line-clamp-2">${esc(p.description)}</p>
-        <p class="text-red-600 text-sm font-bold mt-auto">อ่านเพิ่มเติม →</p></button>`).join("")}
-      ${`<div data-empty class="bg-white border border-gray-100 border-l-4 rounded-3xl min-h-36 md:min-h-44" style="border-left-color:var(--accent)" aria-hidden="true"></div>`.repeat(Math.max(0, POLICY_SLOTS - shown.length))}
+        <p class="text-red-600 text-sm font-bold mt-auto">อ่านเพิ่มเติม →</p></button>`).join("") || `<p class="text-gray-500">ยังไม่มีนโยบายของด้านนี้</p>`}
     </div></div>`;
 }
 function showPolicy(id) {
