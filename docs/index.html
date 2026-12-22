@@ -85,6 +85,11 @@
     "number": "1",
     "heroImage": "hero.jpg",
     "instagram": ["nxttxawat_pp", "peerawitv14"],
+    "stats": [
+      { "label": "นโยบายทั้งหมด", "value": 20, "unit": "ข้อ" },
+      { "label": "สมาชิกในพรรค", "value": 32, "unit": "คน" },
+      { "label": "ผลงานทั้งหมด", "value": 10, "unit": "งาน" }
+    ],
     "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
     "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
     "why": "เพราะเราเชื่อว่าเสียงของนักเรียนทุกคนสำคัญ เราจึงรวมคนจากหลายความถนัดมาทำนโยบายที่ทำได้จริง"
@@ -270,6 +275,25 @@ const modalHeader = t => `<div class="dark border-b-4 gold-line p-5 flex items-c
 const tabs = (list, cur, attr) => `<div class="flex gap-2 overflow-x-auto py-6">${list.map(d =>
   `<button ${attr}="${esc(d)}" class="shrink-0 px-4 py-2 rounded-full border ${d === cur ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d)}</button>`).join("")}</div>`;
 
+/* ---------- count-up numbers ---------- */
+function countUp() {
+  const box = $("#stats");
+  if (!box || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const nums = [...box.querySelectorAll("[data-count]")];
+  nums.forEach(n => n.textContent = "0");
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now();
+    requestAnimationFrame(function step(t) {
+      const k = Math.min(1, Math.max(0, t - t0) / 2000), ease = 1 - (1 - k) ** 3;
+      nums.forEach(n => n.textContent = Math.round(n.dataset.count * ease));
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }, { threshold: .4 });
+  io.observe(box);
+}
+
 /* ---------- pages ---------- */
 const teamCard = (m, big) => `<a href="#member-${esc(m.id)}" class="block text-left ${big ? "float w-64 md:w-72" : "w-[31%] max-w-60"}">
   <div class="h-full bg-white text-gray-900 border-4 gold-line shadow-xl shadow-black/20 ${big ? "rounded-3xl p-4" : "rounded-2xl p-2 md:p-4"}">
@@ -281,7 +305,6 @@ const teamCard = (m, big) => `<a href="#member-${esc(m.id)}" class="block text-l
 function pageHome() {
   const s = S.site, members = S.members;
   const rows = [1, 2, 3].map(n => members.filter(m => m.row === n)).filter(x => x.length);
-  const expCount = members.reduce((n, m) => n + (m.experience?.length || 0), 0);
   const words = (s.marquee || "").split(",").map(w => w.trim()).filter(Boolean);
   const strip = words.length ? [...words, ...words, ...words, ...words].map(w => `<span class="mx-8">${esc(w)} ✦</span>`).join("") : "";
   app.innerHTML = `
@@ -294,18 +317,18 @@ function pageHome() {
     </div>
   </section>
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
+  ${s.stats?.length ? `<section id="stats" class="max-w-6xl mx-auto px-4 pt-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
+    ${s.stats.map(x => `<div class="rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p data-count="${Number(x.value) || 0}" class="text-4xl md:text-6xl font-black text-red-600 tabular-nums">${Number(x.value) || 0}</p>
+      <p class="text-gray-600 mt-2 text-sm md:text-base">${esc(x.label)} <span class="text-gray-400">${esc(x.unit)}</span></p></div>`).join("")}
+  </section>` : ""}
   ${rows.length ? `<section class="max-w-5xl mx-auto px-3 md:px-4 pt-14 text-center">
     <h2 class="text-3xl md:text-4xl font-black text-gray-900">ทีม<span class="text-red-600">ผู้สมัคร</span></h2>
     ${rows.map((row, i) => `<div data-row class="flex justify-center gap-2 md:gap-8 mt-8">${row.map(m => teamCard(m, i === 0)).join("")}</div>`).join("")}
   </section>` : ""}
-  <section class="max-w-6xl mx-auto px-4 py-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
-    ${[["นโยบายหลัก", S.policies.length, "ข้อ"], ["สมาชิกในพรรค", members.length, "คน"], ["ประสบการณ์", expCount, "งาน"]]
-      .map(([l, n, u]) => `<div class="rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p class="text-4xl md:text-6xl font-black text-red-600">${n}</p>
-      <p class="text-gray-600 mt-2 text-sm md:text-base">${l} <span class="text-gray-400">${u}</span></p></div>`).join("")}
-  </section>
-  ${s.why ? `<section class="max-w-4xl mx-auto px-4 pb-20 text-center">
+  ${s.why ? `<section class="max-w-4xl mx-auto px-4 pt-16 pb-20 text-center">
     <h2 class="text-3xl md:text-4xl font-black text-gray-900">ทำไมต้อง <span class="text-red-600">${esc(s.partyName)}</span>?</h2>
     <p class="text-gray-500 mt-6 text-lg leading-relaxed">${nl2br(s.why)}</p></section>` : ""}`;
+  countUp();
 }
 
 let policyDept = "ทั้งหมด";
