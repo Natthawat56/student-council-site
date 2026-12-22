@@ -187,14 +187,10 @@
     }
   ],
   "departments": [
-    {"id": "admin", "name": "ฝ่ายบริหาร", "icon": "settings", "description": "ดูแลการทำงานของสภาให้เป็นระบบ ตรวจสอบได้"},
-    {"id": "activity", "name": "ฝ่ายกิจกรรม", "icon": "users", "description": "จัดกิจกรรมที่นักเรียนอยากมาร่วมจริงๆ"},
-    {"id": "finance", "name": "ฝ่ายการเงิน", "icon": "wallet", "description": "ดูแลงบของสภา ใช้คุ้มค่าและเปิดเผยทุกบาท"},
-    {"id": "pr", "name": "ฝ่ายประชาสัมพันธ์", "icon": "megaphone", "description": "แจ้งข่าวโรงเรียนให้ถึงทุกห้อง ไม่มีใครตกข่าว"},
-    {"id": "academic", "name": "ฝ่ายวิชาการ", "icon": "book-open", "description": "ช่วยให้การเรียนและการเตรียมสอบง่ายขึ้น"},
-    {"id": "secretary", "name": "ฝ่ายเลขานุการ", "icon": "clipboard-list", "description": "จดบันทึกการประชุมและติดตามงานของทุกฝ่าย"},
-    {"id": "sport", "name": "ฝ่ายกีฬา", "icon": "trophy", "description": "สนับสนุนการแข่งขันและการออกกำลังกาย"},
-    {"id": "welfare", "name": "ฝ่ายสวัสดิการ", "icon": "heart", "description": "ดูแลความเป็นอยู่ของนักเรียนในโรงเรียน"}
+    {"id": "academic", "name": "ด้านวิชาการ", "icon": "book-open", "description": "ช่วยให้การเรียนและการเตรียมสอบง่ายขึ้น"},
+    {"id": "activity", "name": "ด้านกิจกรรม", "icon": "users", "description": "จัดกิจกรรมที่นักเรียนอยากมาร่วมจริงๆ"},
+    {"id": "admin", "name": "ด้านบริหารทั่วไป", "icon": "settings", "description": "ดูแลการทำงานของสภาให้เป็นระบบ ตรวจสอบได้"},
+    {"id": "pr", "name": "ด้านประชาสัมพันธ์", "icon": "megaphone", "description": "แจ้งข่าวโรงเรียนให้ถึงทุกห้อง ไม่มีใครตกข่าว"}
   ],
   "policies": [],
   "announcements": []
@@ -343,7 +339,7 @@ const deptIcon = d => `<span class="grid place-items-center w-12 h-12 md:w-14 md
 function pagePolicies() {
   app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
     <h1 class="text-4xl md:text-5xl font-black">นโยบาย<span class="text-red-600">พรรค</span></h1>
-    <p class="text-gray-500 mt-3">เลือกฝ่ายเพื่อดูนโยบาย</p>
+    <p class="text-gray-500 mt-3">เลือกด้านที่สนใจเพื่อดูนโยบาย</p>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-8">
       ${S.departments.map(d => `<a href="#policies-${esc(d.id)}" class="flex flex-col bg-white border-2 border-gray-100 hover:border-[var(--accent)] hover:shadow-xl hover:-translate-y-1 transition rounded-3xl p-4 md:p-6">
         ${deptIcon(d)}
@@ -358,7 +354,7 @@ function pageDept(id) {
   if (!d) return pagePolicies();
   const shown = S.policies.filter(p => p.department === d.name);
   app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
-    <a href="#policies" class="text-red-600 font-bold">← กลับไปทุกฝ่าย</a>
+    <a href="#policies" class="text-red-600 font-bold">← กลับไปทุกด้าน</a>
     <div class="flex items-center gap-4 mt-8">${deptIcon(d)}
       <div><h1 class="text-3xl md:text-5xl font-black">${esc(d.name)}</h1><p class="text-gray-500 mt-1">${esc(d.description)}</p></div></div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
