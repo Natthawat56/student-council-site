@@ -64,13 +64,16 @@
   .fade-up{animation:fadeUp .5s ease both}
   /* หน้าแรก: ทีมผู้สมัคร */
   /* ป้ายประธาน */
-  .poster{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--main);color:var(--bg);border:4px solid var(--accent);border-radius:6px;overflow:hidden}
+  .poster{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--main);color:var(--bg);border:4px solid var(--accent);border-radius:clamp(16px,2.6vw,24px);overflow:hidden}
   .poster .pic{width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-  .poster .txt{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(14px,4vw,40px)}
-  .poster .mark{font-weight:900;font-size:clamp(48px,14vw,150px);line-height:.9;color:var(--accent);margin-bottom:auto}
-  .poster .nm{font-weight:600;font-size:clamp(22px,5.4vw,48px);line-height:1.3}
-
-  .card{display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--accent);border-radius:6px;overflow:hidden}
+  .poster-box{container-type:inline-size}
+  .poster .txt{display:flex;flex-direction:column;justify-content:center;gap:2.2cqw;padding:3cqw 4.4cqw}
+  .poster .top{display:flex;align-items:flex-end;gap:2.6cqw;font-size:max(14px,3.3cqw);line-height:1.3}
+  .poster .mark{font-weight:900;font-size:16cqw;line-height:.76;color:var(--accent)}
+  .poster .nm{font-weight:600;font-size:9.6cqw;line-height:1.3}
+  .poster .nm span{display:block}
+  .poster .cls{font-size:max(14px,3.3cqw);line-height:1.3}
+  .card{display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--accent);border-radius:clamp(16px,2.6vw,24px);overflow:hidden}
   .card .pic{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
   .card .txt{padding:10px 12px 14px;line-height:1.5}
   .card:hover{border-color:var(--main)}
@@ -315,10 +318,9 @@ function countUp() {
 /* ---------- pages ---------- */
 const poster = m => `<a href="#member-${esc(m.id)}" class="poster">
   ${avatar(m, "pic")}
-  <div class="txt"><span class="mark" aria-hidden="true">${esc(S.site.number)}</span>
-    <p class="md:text-xl">${esc(m.role)}</p>
-    <p class="nm">${[m.firstName, m.lastName].filter(Boolean).map(x => `<span class="inline-block">${esc(x)}</span>`).join(" ")}</p>
-    <p class="soft md:text-xl">${sub(m)}</p></div></a>`;
+  <div class="txt"><div class="top"><span class="mark" aria-hidden="true">${esc(S.site.number)}</span><span>${esc(m.role)}</span></div>
+    <p class="nm">${[m.firstName, m.lastName].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
+    <p class="soft cls">${sub(m)}</p></div></a>`;
 const card = m => `<a href="#member-${esc(m.id)}" class="card">${avatar(m, "pic")}
   <div class="txt"><p class="text-red-600 font-medium text-xs md:text-base">${esc(m.role || "")}</p>
     <p class="font-semibold text-sm md:text-lg">${esc(fullName(m))}</p>
@@ -344,9 +346,9 @@ function pageHome() {
   </section>` : ""}
   ${rows.length ? `<section class="max-w-[960px] mx-auto px-4 pt-14 md:pt-20 ${s.why ? "" : "pb-20"}">
     <h2 class="text-[26px] md:text-4xl font-semibold leading-snug text-gray-900">ทีมผู้สมัคร</h2>
-    ${rows.map((row, i) => i === 0 ? `<div data-row class="mt-5 grid gap-4">${row.map(poster).join("")}</div>`
+    ${rows.map((row, i) => i === 0 ? `<div data-row class="poster-box mt-5 grid gap-4">${row.map(poster).join("")}</div>`
       : `<div data-row class="flex justify-center gap-2 md:gap-5 mt-2 md:mt-5">${row.map(m => `<div class="grid w-[calc((100%-16px)/3)] md:w-[calc((100%-40px)/3)]">${card(m)}</div>`).join("")}</div>`).join("")}
-    <a href="#members" class="btn block text-center mt-8 md:mt-10 py-5 md:py-7 rounded-[6px] font-semibold! text-2xl! md:text-4xl!">ดูสมาชิกของเรา</a>
+    <a href="#members" class="btn block text-center mt-8 md:mt-10 py-5 md:py-7 rounded-2xl md:rounded-3xl font-semibold! text-2xl! md:text-4xl!">ดูสมาชิกของเรา</a>
   </section>` : ""}
   ${s.why ? `<section id="why" class="max-w-4xl mx-auto px-4 pt-28 md:pt-36 pb-10 text-center">
     <h2 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight">ทำไมต้อง <span class="text-red-600">${esc(s.partyName)}</span><span class="inline-block ml-2 md:ml-3">?</span></h2>
