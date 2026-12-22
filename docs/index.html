@@ -91,7 +91,8 @@
       { "label": "ผลงานทั้งหมด", "value": 10 }
     ],
     "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
-    "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน"
+    "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
+    "why": "เพราะเราเชื่อว่าเสียงของนักเรียนทุกคนสำคัญ เราจึงรวมคนจากหลายความถนัดมาทำนโยบายที่ทำได้จริง"
   },
   "members": [
     {
@@ -227,7 +228,7 @@
 <script>
 {
 const ROLES = ["ประธานนักเรียน","รองประธานนักเรียน","เลขานุการ","ผู้ช่วยเลขานุการ","เหรัญญิก","กรรมการ"];
-const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", marquee:"" };
+const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", why:"", marquee:"" };
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -328,9 +329,12 @@ function pageHome() {
     <h2 class="text-3xl md:text-4xl font-black text-gray-900">ทีม<span class="text-red-600">ผู้สมัคร</span></h2>
     ${rows.map((row, i) => `<div data-row class="flex justify-center gap-2 md:gap-8 mt-8">${row.map(m => teamCard(m, i === 0)).join("")}</div>`).join("")}
   </section>` : ""}
-  <div class="px-4 pt-12 pb-20 text-center">
+  <div class="px-4 pt-12 text-center ${s.why ? "" : "pb-20"}">
     <a href="#members" class="btn inline-block px-7 py-4 rounded-lg font-bold text-lg shadow-lg shadow-black/30">ดูสมาชิกของเรา</a>
-  </div>`;
+  </div>
+  ${s.why ? `<section id="why" class="max-w-4xl mx-auto px-4 pt-28 md:pt-36 pb-10 text-center">
+    <h2 class="text-3xl md:text-4xl font-black text-gray-900 leading-tight">ทำไมต้อง <span class="text-red-600">${esc(s.partyName)}</span><span class="inline-block ml-2 md:ml-3 text-5xl md:text-6xl leading-none">?</span></h2>
+    <p class="text-gray-500 mt-1 text-lg leading-relaxed">${nl2br(s.why)}</p></section>` : ""}`;
   countUp();
 }
 
