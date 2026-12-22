@@ -97,7 +97,7 @@
       "nickname": "ตัวอย่าง",
       "classroom": "ม.5/1",
       "department": "คณะบริหารสูงสุด",
-      "role": "ประธานพรรค",
+      "role": "ประธานนักเรียน",
       "sort": 1,
       "image": "president.jpg",
       "bio": "ข้อมูลตัวอย่าง แก้ได้ในไฟล์ index.html",
@@ -107,17 +107,75 @@
           "title": "ตัวอย่างผลงาน",
           "description": "อธิบายงานที่เคยทำ"
         }
-      ]
+      ],
+      "row": 1
     },
     {
-      "id": "vice",
-      "firstName": "ผู้สมัคร",
-      "lastName": "รองประธาน",
-      "nickname": "ตัวอย่าง2",
-      "classroom": "ม.5/2",
+      "id": "vice1",
+      "firstName": "",
+      "lastName": "",
+      "nickname": "",
+      "classroom": "",
       "department": "คณะบริหารสูงสุด",
-      "role": "รองประธานพรรค",
+      "role": "รองประธานนักเรียน",
+      "row": 2,
       "sort": 2,
+      "image": "",
+      "bio": "",
+      "experience": []
+    },
+    {
+      "id": "secretary",
+      "firstName": "",
+      "lastName": "",
+      "nickname": "",
+      "classroom": "",
+      "department": "คณะบริหารสูงสุด",
+      "role": "เลขานุการ",
+      "row": 2,
+      "sort": 3,
+      "image": "",
+      "bio": "",
+      "experience": []
+    },
+    {
+      "id": "vice2",
+      "firstName": "",
+      "lastName": "",
+      "nickname": "",
+      "classroom": "",
+      "department": "คณะบริหารสูงสุด",
+      "role": "รองประธานนักเรียน",
+      "row": 2,
+      "sort": 4,
+      "image": "",
+      "bio": "",
+      "experience": []
+    },
+    {
+      "id": "assistant-secretary",
+      "firstName": "",
+      "lastName": "",
+      "nickname": "",
+      "classroom": "",
+      "department": "คณะบริหารสูงสุด",
+      "role": "ผู้ช่วยเลขานุการ",
+      "row": 3,
+      "sort": 5,
+      "image": "",
+      "bio": "",
+      "experience": []
+    },
+    {
+      "id": "treasurer",
+      "firstName": "",
+      "lastName": "",
+      "nickname": "",
+      "classroom": "",
+      "department": "คณะบริหารสูงสุด",
+      "role": "เหรัญญิก",
+      "row": 3,
+      "sort": 6,
       "image": "",
       "bio": "",
       "experience": []
@@ -180,7 +238,7 @@
 <script>
 {
 const DEPARTMENTS = ["คณะบริหารสูงสุด","ฝ่ายบริหาร","ฝ่ายกิจกรรม","ฝ่ายวิชาการ","ฝ่ายการเงิน","ฝ่ายประชาสัมพันธ์","ฝ่ายเลขานุการ","ฝ่ายกีฬา","ฝ่ายสวัสดิการ"];
-const ROLES = ["ประธานพรรค","รองประธานพรรค","กรรมการ"];
+const ROLES = ["ประธานนักเรียน","รองประธานนักเรียน","เลขานุการ","ผู้ช่วยเลขานุการ","เหรัญญิก","กรรมการ"];
 const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", why:"", marquee:"" };
 
 const $ = s => document.querySelector(s);
@@ -190,8 +248,10 @@ const nl2br = s => esc(s).replace(/\n/g, "<br>");
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const imgUrl = f => f ? "images/" + encodeURIComponent(f) : "";
 const fullName = m => `${m.firstName || ""} ${m.lastName || ""}`.trim();
+const sub = m => [m.nickname, m.classroom].filter(Boolean).map(esc).join(" · ");
 const avatar = (m, cls) => m.image
   ? `<img src="${esc(imgUrl(m.image))}" alt="${esc(fullName(m))}" class="${cls} object-cover">`
+  : !(m.nickname || m.firstName) ? `<div class="${cls}" style="background:color-mix(in oklab,var(--bg) 85%,var(--muted))"></div>`
   : `<div class="${cls} bg-red-100 text-red-500 flex items-center justify-center text-4xl font-black">${esc((m.nickname || m.firstName || "?")[0])}</div>`;
 
 const S = { site: { ...DEFAULT_SITE }, members: [], policies: [], announcements: [], loaded: false, err: "" };
@@ -212,9 +272,16 @@ const tabs = (list, cur, attr) => `<div class="flex gap-2 overflow-x-auto py-6">
   `<button ${attr}="${esc(d)}" class="shrink-0 px-4 py-2 rounded-full border ${d === cur ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d)}</button>`).join("")}</div>`;
 
 /* ---------- pages ---------- */
+const teamCard = (m, big) => `<a href="#member-${esc(m.id)}" class="block text-left ${big ? "float w-64 md:w-72" : "w-[31%] max-w-60"}">
+  <div class="h-full bg-white text-gray-900 border-4 gold-line shadow-xl shadow-black/20 ${big ? "rounded-3xl p-4" : "rounded-2xl p-2 md:p-4"}">
+    ${avatar(m, `w-full aspect-[3/4] ${big ? "rounded-2xl" : "rounded-xl"}`)}
+    <p class="text-red-600 font-bold ${big ? "mt-4 text-sm" : "mt-2 md:mt-4 text-xs md:text-base text-center"}">${esc(m.role)}</p>
+    ${fullName(m) ? `<p class="font-black ${big ? "text-xl" : "text-sm md:text-lg text-center"}">${esc(fullName(m))}</p>` : ""}
+    ${sub(m) ? `<p class="text-gray-400 ${big ? "text-sm" : "text-xs md:text-sm text-center"}">${sub(m)}</p>` : ""}
+  </div></a>`;
 function pageHome() {
   const s = S.site, members = S.members;
-  const leader = members.find(m => m.role === "ประธานพรรค") || members[0];
+  const rows = [1, 2, 3].map(n => members.filter(m => m.row === n)).filter(x => x.length);
   const expCount = members.reduce((n, m) => n + (m.experience?.length || 0), 0);
   const words = (s.marquee || "").split(",").map(w => w.trim()).filter(Boolean);
   const strip = words.length ? [...words, ...words, ...words, ...words].map(w => `<span class="mx-8">${esc(w)} ✦</span>`).join("") : "";
@@ -228,15 +295,10 @@ function pageHome() {
     </div>
   </section>
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
-  ${leader ? `<section class="max-w-6xl mx-auto px-4 pt-14 text-center">
-    <h2 class="text-3xl md:text-4xl font-black text-gray-900">ผู้สมัคร<span class="text-red-600">ประธาน</span></h2>
-    <a href="#member-${esc(leader.id)}" class="float block mx-auto w-64 md:w-72 mt-8 text-left">
-      <div class="bg-white text-gray-900 rounded-3xl p-4 shadow-2xl shadow-black/20 border-4 gold-line">
-        ${avatar(leader, "w-full aspect-[3/4] rounded-2xl")}
-        <p class="mt-4 text-sm text-red-600 font-bold">${esc(leader.role)}</p>
-        <p class="text-xl font-black">${esc(fullName(leader))}</p>
-        <p class="text-gray-400 text-sm">${esc(leader.nickname || "")} · ${esc(leader.classroom || "")}</p>
-      </div></a></section>` : ""}
+  ${rows.length ? `<section class="max-w-5xl mx-auto px-3 md:px-4 pt-14 text-center">
+    <h2 class="text-3xl md:text-4xl font-black text-gray-900">ทีม<span class="text-red-600">ผู้สมัคร</span></h2>
+    ${rows.map((row, i) => `<div data-row class="flex justify-center gap-2 md:gap-8 mt-8">${row.map(m => teamCard(m, i === 0)).join("")}</div>`).join("")}
+  </section>` : ""}
   <section class="max-w-6xl mx-auto px-4 py-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
     ${[["นโยบายหลัก", S.policies.length, "ข้อ"], ["สมาชิกในพรรค", members.length, "คน"], ["ประสบการณ์", expCount, "งาน"]]
       .map(([l, n, u]) => `<div class="rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p class="text-4xl md:text-6xl font-black text-red-600">${n}</p>
@@ -282,7 +344,7 @@ function pageMembers() {
       ${shown.map(m => `<a href="#member-${esc(m.id)}" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:shadow-xl transition">
         <div class="overflow-hidden">${avatar(m, "w-full aspect-[3/4] group-hover:scale-105 transition")}</div>
         <div class="p-4"><p class="text-xs text-red-500 font-bold">${esc(m.role || "")}</p>
-        <p class="font-bold">${esc(fullName(m))}</p><p class="text-sm text-gray-400">${esc(m.nickname || "")} · ${esc(m.classroom || "")}</p></div></a>`).join("")
+        <p class="font-bold">${esc(fullName(m))}</p><p class="text-sm text-gray-400">${sub(m)}</p></div></a>`).join("")
         || `<p class="text-gray-400">ไม่พบสมาชิก</p>`}
     </div></div>`;
 }
@@ -296,7 +358,7 @@ function pageMember(id) {
       <div class="max-w-xs">${avatar(m, "w-full aspect-[3/4] rounded-3xl shadow-2xl shadow-red-100")}</div>
       <div>
         <p class="text-red-600 font-bold">${esc(m.role || "สมาชิก")} · ${esc(m.department || "ไม่ระบุฝ่าย")}</p>
-        <h1 class="text-4xl font-black mt-2">${esc(fullName(m))}</h1>
+        <h1 class="text-4xl font-black mt-2">${esc(fullName(m) || m.role)}</h1>
         <p class="text-gray-400 mt-1">ชื่อเล่น ${esc(m.nickname || "-")} · ห้อง ${esc(m.classroom || "-")}</p>
         <h2 class="text-2xl font-black mt-10">เกี่ยวกับฉัน</h2>
         <p class="text-gray-600 mt-3 leading-relaxed">${m.bio ? nl2br(m.bio) : "ไม่มีข้อมูลแนะนำตัว"}</p>
