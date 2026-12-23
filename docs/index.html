@@ -193,7 +193,7 @@
     {"id": "pr", "name": "ด้านประชาสัมพันธ์", "icon": "megaphone", "description": "แจ้งข่าวโรงเรียนให้ถึงทุกห้อง ไม่มีใครตกข่าว"}
   ],
   "memberGroups": [
-    {"id": "executive", "name": "ฝ่ายบริหาร"},
+    {"id": "executive", "name": "คณะกรรมการบริหาร"},
     {"id": "academic", "name": "ฝ่ายวิชาการ"},
     {"id": "activity", "name": "ฝ่ายกิจกรรม"},
     {"id": "pr", "name": "ฝ่ายประชาสัมพันธ์"},
@@ -398,13 +398,13 @@ function showPolicy(id) {
     <button data-close class="mt-6 w-full btn py-3 rounded-full font-bold">เข้าใจแล้ว</button></div>`);
 }
 
-// #members = ฝ่ายแรก (ฝ่ายบริหาร) แสดงทีมผู้สมัคร 3 แถว, #members-<id> = สมาชิกของฝ่ายนั้น
+// #members = ฝ่ายแรก (คณะกรรมการบริหาร) แสดงทีมผู้สมัคร 3 แถว, #members-<id> = สมาชิกของฝ่ายนั้น
 function pageMembers(id) {
   const first = S.memberGroups[0], g = S.memberGroups.find(x => x.id === id) || first;
   const shown = S.members.filter(m => g && m.department === g.name);
   app.innerHTML = `<div class="max-w-6xl mx-auto px-4 py-14">
     <h1 class="text-4xl md:text-5xl font-black">สมาชิก<span class="text-red-600">ในพรรค</span></h1>
-    <div class="flex flex-wrap gap-2 py-6">${S.memberGroups.map(d => `<a href="#members${d === first ? "" : "-" + esc(d.id)}" ${d === g ? 'aria-current="page"' : ""} class="pop px-4 py-2 rounded-full border ${d === g ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d.name)}</a>`).join("")}</div>
+    <div class="flex flex-wrap gap-2 py-6">${S.memberGroups.map(d => `<a href="#members${d === first ? "" : "-" + esc(d.id)}" ${d === g ? 'aria-current="page"' : ""} class="pop px-4 xl:px-2.5 py-2 rounded-full border ${d === g ? "bg-red-600 text-white border-red-600" : "border-gray-200 hover:border-red-300"}">${esc(d.name)}</a>`).join("")}</div>
     ${g !== first ? `<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
       ${shown.map(m => `<a href="#member-${esc(m.id)}" class="pop group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:shadow-xl transition">
         <div class="overflow-hidden">${avatar(m, "w-full aspect-[3/4] group-hover:scale-105 transition")}</div>
