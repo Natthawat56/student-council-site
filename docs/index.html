@@ -87,7 +87,7 @@
     "paper": "#F8EEE1"
   },
   "site": {
-    "partyName": "ควยตะวัน",
+    "partyName": "NEW GENESIS",
     "number": "1",
     "heroImage": "hero.jpg",
     "instagram": ["nxttxawat_pp", "peerawitv14"],
@@ -209,7 +209,7 @@
 
 <nav class="dark navbar fixed top-0 inset-x-0 z-50 border-b-4 gold-line">
   <div class="w-full px-3 md:px-8 h-16 flex items-center justify-between gap-2">
-    <a href="#" class="font-black text-lg md:text-xl gold truncate" id="brand">พรรคของเรา</a>
+    <a href="#" class="font-black text-sm! leading-tight! sm:text-base! gold" id="brand">พรรคของเรา</a>
     <div class="flex items-center md:gap-1 text-sm md:text-base shrink-0">
       <a href="#" class="nav px-2 md:px-3 py-2 rounded-lg" data-r="home">หน้าแรก</a>
       <a href="#policies" class="nav px-2 md:px-3 py-2 rounded-lg" data-r="policies">นโยบาย</a>
@@ -441,12 +441,13 @@ function render() {
   const h = location.hash.slice(1);
   const r = /^members?-/.test(h) ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-lg ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
-  $("#brand").textContent = $("#footName").textContent = "พรรค" + S.site.partyName;
+  $("#brand").innerHTML = `<span class="max-sm:hidden">พรรค </span>${esc(S.site.partyName)}`;
+  $("#footName").textContent = "พรรค " + S.site.partyName;
   const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
   $("#igMenu").hidden = !igs.length;
   $("#igMenu").open = false;
   $("#igList").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off block px-4 py-3 rounded-lg whitespace-nowrap">@${x}</a>`).join("");
-  document.title = "พรรค" + S.site.partyName;
+  document.title = "พรรค " + S.site.partyName;
   if (S.err) { app.innerHTML = `<p class="text-center py-32 text-gray-500 px-4">${esc(S.err)}</p>`; return; }
   if (!S.loaded) return;
   if (h.startsWith("member-")) pageMember(h.slice(7));
