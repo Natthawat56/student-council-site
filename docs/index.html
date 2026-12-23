@@ -441,13 +441,12 @@ function render() {
   const h = location.hash.slice(1);
   const r = /^members?-/.test(h) ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-lg ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
-  $("#brand").innerHTML = `<span class="max-sm:hidden">พรรค </span>${esc(S.site.partyName)}`;
-  $("#footName").textContent = "พรรค " + S.site.partyName;
+  $("#brand").textContent = $("#footName").textContent = S.site.partyName;
   const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
   $("#igMenu").hidden = !igs.length;
   $("#igMenu").open = false;
   $("#igList").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off block px-4 py-3 rounded-lg whitespace-nowrap">@${x}</a>`).join("");
-  document.title = "พรรค " + S.site.partyName;
+  document.title = S.site.partyName;
   if (S.err) { app.innerHTML = `<p class="text-center py-32 text-gray-500 px-4">${esc(S.err)}</p>`; return; }
   if (!S.loaded) return;
   if (h.startsWith("member-")) pageMember(h.slice(7));
