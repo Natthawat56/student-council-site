@@ -264,6 +264,10 @@
 </main>
 
 <footer class="dark relative z-10 border-t-4 gold-line py-8 text-center text-sm">
+  <div id="footIg" class="px-4 pb-6" hidden>
+    <p class="font-bold gold text-base">ติดตามเราใน Instagram</p>
+    <div class="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-x-2 mt-2"></div>
+  </div>
   © <span id="footName">พรรคของเรา</span>
 </footer>
 
@@ -482,6 +486,8 @@ function render() {
   $("#igMenu").hidden = !igs.length;
   $("#igMenu").open = false;
   $("#igList").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off block px-4 py-3 rounded-lg whitespace-nowrap">@${x}</a>`).join("");
+  $("#footIg").hidden = r !== "home" || !igs.length;
+  $("#footIg div").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off inline-flex items-center gap-2 px-4 py-3 rounded-lg text-base!">${$("#igMenu svg").outerHTML}@${x}</a>`).join("");
   document.title = S.site.partyName;
   if (S.err) { app.innerHTML = `<p class="text-center py-32 text-gray-500 px-4">${esc(S.err)}</p>`; return; }
   if (!S.loaded) return;
