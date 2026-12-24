@@ -26,6 +26,8 @@
   --color-gray-900: var(--ink);
 }
 </style>
+<link rel="icon" type="image/svg+xml" href="images/icon.svg">
+<link rel="apple-touch-icon" href="images/icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root{--main:#5D0703;--bg:#EEDCC8;--accent:#D39B2F;--ink:#2A0402;--muted:#6B3B33;--paper:#F8EEE1}
@@ -88,6 +90,7 @@
   },
   "site": {
     "partyName": "NEW GENESIS",
+    "logo": "logo.svg",
     "number": "1",
     "heroImage": "hero.jpg",
     "instagram": ["nxttxawat_pp", "peerawitv14"],
@@ -472,7 +475,9 @@ function render() {
   const h = location.hash.slice(1);
   const r = /^members?-/.test(h) ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-lg ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
-  $("#brand").textContent = $("#footName").textContent = S.site.partyName;
+  $("#footName").textContent = S.site.partyName;
+  if (!S.site.logo) $("#brand").textContent = S.site.partyName;
+  else if (!$("#brand img")) $("#brand").innerHTML = `<img src="${imgUrl(S.site.logo)}" alt="${esc(S.site.partyName)}" class="h-9 sm:h-11 w-auto">`;
   const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
   $("#igMenu").hidden = !igs.length;
   $("#igMenu").open = false;
