@@ -75,9 +75,42 @@
   input,select,textarea{font-size:16px}
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){.float,.marquee,.fade-up{animation:none}#snow{display:none}}
+
+  /* logo intro: lines draw the logo, it fills in, the name appears, then it fades to the page (1.75s) */
+  #intro{position:fixed;inset:0;z-index:300;overflow:hidden;cursor:pointer;display:grid;place-items:center;background:var(--ink);animation:intro-fade .3s ease-out 1.45s forwards}
+  #intro[hidden]{display:none}
+  #intro.skip{animation:intro-skip .25s ease-out forwards}
+  @keyframes intro-fade{to{opacity:0}} @keyframes intro-skip{to{opacity:0}}
+  #intro svg{width:min(68vw,44vh,380px);height:auto;overflow:visible;animation:draw-out .2s ease-in 1.3s forwards}
+  #intro .o{stroke-dasharray:1;animation:draw .75s cubic-bezier(.5,0,.3,1) both}
+  #intro .f{animation:draw-f .3s ease-out .65s both}
+  #intro .t{animation:draw-t .3s ease-out .8s both}
+  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes draw-f{from{opacity:0}} @keyframes draw-t{from{opacity:0;transform:translateY(10px)}}
+  @keyframes draw-out{to{opacity:0;transform:scale(1.12)}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true" hidden>
+  <svg viewBox="-46.1 8 294.2 244"><path class="o" pathLength="1" d="M6.0 8.0L37.4 8.0L84.0 70.7L84.0 120.4L34.0 53.2L34.0 124.0L6.0 124.0Z" fill="none" stroke="#EEDCC8" stroke-width="2.5"/><path class="o" pathLength="1" d="M90.0 8.0L118.0 8.0L118.0 70.0L90.0 70.0Z" fill="none" stroke="#EEDCC8" stroke-width="2.5"/><path class="o" pathLength="1" d="M90.0 76.0L196.0 76.0L196.0 104.0L118.0 104.0L118.0 164.0L168.0 164.0L168.0 156.0L142.0 156.0L142.0 128.0L196.0 128.0L196.0 192.0L90.0 192.0Z" fill="none" stroke="#D39B2F" stroke-width="2.5"/><g class="f"><path d="M6.0 8.0L37.4 8.0L84.0 70.7L84.0 120.4L34.0 53.2L34.0 124.0L6.0 124.0ZM90.0 8.0L118.0 8.0L118.0 70.0L90.0 70.0Z" fill="#EEDCC8"/><path d="M90.0 76.0L196.0 76.0L196.0 104.0L118.0 104.0L118.0 164.0L168.0 164.0L168.0 156.0L142.0 156.0L142.0 128.0L196.0 128.0L196.0 192.0L90.0 192.0Z" fill="#D39B2F"/></g><g class="t"><path fill="#EEDCC8" d="M-46.09 251V224H-41.89L-29.08 240.41V224H-23.07V251H-27.47L-40.09 234.82V251ZM-13.87 251V224H5.33V229.16H-7.87V234.71H4.18V239.72H-7.87V245.8H5.52V251ZM20.38 251 11.7 224H17.67L22.83 240.9L27.88 224H32.58L37.63 240.94L42.79 224H48.72L40.04 251H35.33L30.21 233.94L25.08 251Z"/><path fill="#EEDCC8" d="M79.57 251.42Q76.63 251.42 74.04 250.35Q71.46 249.28 69.55 247.39Q67.64 245.49 66.55 242.95Q65.46 240.41 65.46 237.46Q65.46 234.52 66.57 231.99Q67.68 229.47 69.65 227.58Q71.62 225.68 74.26 224.63Q76.89 223.58 79.92 223.58Q83.4 223.58 86.24 224.84Q89.09 226.1 90.97 228.32L86.88 232.41Q85.58 230.73 83.82 229.89Q82.06 229.05 79.84 229.05Q77.47 229.05 75.59 230.1Q73.72 231.15 72.67 233.04Q71.62 234.94 71.62 237.46Q71.62 239.99 72.65 241.9Q73.68 243.81 75.48 244.88Q77.28 245.95 79.61 245.95Q81.98 245.95 83.64 245.05Q85.31 244.15 86.23 242.43Q86.57 241.75 86.8 240.9L79.04 240.79V235.7H93.22V236.58Q93.22 241.44 91.48 244.75Q89.74 248.06 86.67 249.74Q83.59 251.42 79.57 251.42ZM100.86 251V224H120.06V229.16H106.86V234.71H118.91V239.72H106.86V245.8H120.25V251ZM128.38 251V224H132.58L145.4 240.41V224H151.4V251H147L134.38 234.82V251ZM160.6 251V224H179.8V229.16H166.61V234.71H178.65V239.72H166.61V245.8H179.99V251ZM196.23 251.42Q192.9 251.42 190.51 250.33Q188.12 249.24 186.13 247.02L190.03 243.16Q191.33 244.65 192.92 245.47Q194.51 246.3 196.61 246.3Q198.52 246.3 199.57 245.61Q200.63 244.92 200.63 243.7Q200.63 242.59 199.94 241.9Q199.25 241.21 198.12 240.71Q196.99 240.22 195.64 239.76Q194.28 239.3 192.94 238.7Q191.6 238.11 190.47 237.21Q189.34 236.31 188.66 234.96Q187.97 233.6 187.97 231.53Q187.97 229.05 189.17 227.25Q190.38 225.45 192.52 224.52Q194.66 223.58 197.45 223.58Q200.28 223.58 202.63 224.57Q204.99 225.57 206.52 227.29L202.62 231.15Q201.39 229.89 200.15 229.28Q198.91 228.67 197.34 228.67Q195.77 228.67 194.85 229.26Q193.93 229.85 193.93 230.96Q193.93 231.99 194.62 232.62Q195.31 233.25 196.44 233.71Q197.57 234.17 198.92 234.63Q200.28 235.09 201.62 235.7Q202.96 236.31 204.09 237.25Q205.22 238.19 205.9 239.62Q206.59 241.06 206.59 243.16Q206.59 247.02 203.84 249.22Q201.09 251.42 196.23 251.42ZM214.42 251V224H220.42V251ZM237.73 251.42Q234.4 251.42 232.01 250.33Q229.62 249.24 227.63 247.02L231.53 243.16Q232.83 244.65 234.42 245.47Q236.01 246.3 238.11 246.3Q240.02 246.3 241.08 245.61Q242.13 244.92 242.13 243.7Q242.13 242.59 241.44 241.9Q240.75 241.21 239.62 240.71Q238.49 240.22 237.14 239.76Q235.78 239.3 234.44 238.7Q233.1 238.11 231.97 237.21Q230.85 236.31 230.16 234.96Q229.47 233.6 229.47 231.53Q229.47 229.05 230.67 227.25Q231.88 225.45 234.02 224.52Q236.16 223.58 238.95 223.58Q241.78 223.58 244.14 224.57Q246.49 225.57 248.02 227.29L244.12 231.15Q242.89 229.89 241.65 229.28Q240.41 228.67 238.84 228.67Q237.27 228.67 236.35 229.26Q235.44 229.85 235.44 230.96Q235.44 231.99 236.12 232.62Q236.81 233.25 237.94 233.71Q239.07 234.17 240.43 234.63Q241.78 235.09 243.12 235.7Q244.46 236.31 245.59 237.25Q246.72 238.19 247.41 239.62Q248.09 241.06 248.09 243.16Q248.09 247.02 245.34 249.22Q242.59 251.42 237.73 251.42Z"/></g></svg>
+</div>
+<script>
+// plays once per visit, only when the home page is opened first; a tap or any key skips it
+{
+  const el = document.getElementById("intro");
+  let seen = false;
+  try { seen = sessionStorage.getItem("intro"); sessionStorage.setItem("intro", "1"); } catch {}
+  if (seen || location.hash.length > 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) el.remove();
+  else {
+    const skip = () => el.classList.add("skip"), end = () => { el.remove(); removeEventListener("keydown", skip); };
+    el.hidden = false;
+    el.addEventListener("click", skip);
+    addEventListener("keydown", skip);
+    el.addEventListener("animationend", e => { if (e.target === el) end(); });
+    setTimeout(end, 4000);
+  }
+}
+</script>
 <!-- ===== ข้อมูลเว็บทั้งหมด: แก้ตรงนี้ ===== -->
 <script type="application/json" id="site-data">
 {
