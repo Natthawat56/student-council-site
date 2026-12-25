@@ -434,11 +434,11 @@ function pageHome() {
   </section>
   <div data-about>
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
-  ${s.about ? `<section style="background:var(--ink);color:var(--bg)"><div class="max-w-6xl mx-auto px-6 md:px-16 py-16 md:py-24">
-    <h2 class="text-[min(12.5vw,3rem)] md:text-6xl font-black leading-tight whitespace-nowrap">แนะนำพวกเรา</h2>
-    <p class="soft text-balance mt-6 md:mt-8 pt-6 md:pt-8 border-t border-[color-mix(in_oklab,var(--bg)_28%,transparent)] text-lg md:text-2xl leading-relaxed md:leading-relaxed">${phrases(s.about)}</p>
+  ${s.about ? `<section style="background:var(--ink);color:var(--bg)"><div class="max-w-6xl mx-auto px-6 md:px-16 py-11 md:py-16">
+    <h2 class="text-4xl md:text-5xl font-black leading-tight whitespace-nowrap">แนะนำพวกเรา</h2>
+    <p class="soft text-balance mt-4 md:mt-6 pt-4 md:pt-6 border-t border-[color-mix(in_oklab,var(--bg)_28%,transparent)] text-base md:text-xl leading-relaxed md:leading-relaxed">${phrases(s.about)}</p>
   </div></section>` : ""}
-  ${s.aboutQuote ? `<p style="background:var(--accent);color:var(--ink)" class="px-5 py-14 md:py-20 text-center text-[min(7.2vw,1.75rem)] md:text-5xl font-bold leading-snug md:leading-snug">${s.aboutQuote.split("\n").map(x => `<span class="block">${esc(x)}</span>`).join("")}</p>` : ""}
+  ${s.aboutQuote ? `<p style="background:var(--accent);color:var(--ink)" class="px-5 py-9 md:py-14 text-center text-[min(6.4vw,1.5rem)] md:text-4xl font-bold leading-snug md:leading-snug">${s.aboutQuote.split("\n").map(x => `<span class="block">${esc(x)}</span>`).join("")}</p>` : ""}
   </div>
   ${s.stats?.length ? `<section id="stats" class="max-w-6xl mx-auto px-4 pt-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
     ${s.stats.map(x => `<div class="pop rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p data-count="${Number(x.value) || 0}" class="text-4xl md:text-6xl font-black text-red-600 tabular-nums">${Number(x.value) || 0}</p>
