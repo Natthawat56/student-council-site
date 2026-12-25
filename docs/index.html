@@ -62,6 +62,20 @@
   .lit span{opacity:var(--o,1)}
   .hero-title{font-size:clamp(56px,12vw,140px);line-height:.95;color:var(--bg);letter-spacing:-.01em;overflow-wrap:anywhere}
   .hero-title span::first-letter{font-size:1.25em}
+  /* logo: only the NG mark shows; a tap rolls it away and the name rolls in. Both are crops of logo.svg, --u = one unit of that drawing */
+  .logo{--u:calc(36px/184);--z:1;--roll:cubic-bezier(.2,.9,.3,1);position:relative;display:block;padding:4px;margin:-4px;perspective:400px;-webkit-tap-highlight-color:transparent}
+  @media (min-width:640px){.logo{--u:calc(44px/184)}}
+  @supports (transition-timing-function:linear(0,1)){.logo{--roll:linear(0,0.057,0.184,0.335,0.483,0.614,0.724,0.81,0.875,0.922,0.955,0.977,0.991,0.999,1.004,1.006,1.006,1.006,1.005,1.004,1.003,1.002,1.002,1.001,1)}}
+  .logo b,.logo i{display:block;overflow:hidden;transition:transform .8s var(--roll),opacity .3s,filter .4s,scale .3s}
+  .logo b{position:relative;width:calc(190*var(--u));height:calc(184*var(--u))}
+  .logo i{--z:1.33;position:absolute;left:4px;top:calc(4px + 14*var(--u));width:calc(328*var(--z)*var(--u));height:calc(118*var(--z)*var(--u));pointer-events:none;transform-origin:50% 0}
+  .logo img{position:absolute;left:0;top:0;max-width:none;width:calc(534.8*var(--z)*var(--u));height:calc(184*var(--z)*var(--u))}
+  .logo i img{left:calc(-209*var(--z)*var(--u));top:calc(-33*var(--z)*var(--u))}
+  .logo:active b{scale:.9}
+  .logo i,.logo.open b{opacity:0;filter:blur(3px)}
+  .logo i{transform:translateY(24px) rotateX(-80deg)} .logo.open b{transform:translateY(-24px) rotateX(80deg)}
+  .logo.open i{opacity:1;filter:none;transform:none}
+  @media (prefers-reduced-motion:reduce){.logo b,.logo i{transform:none!important;filter:none!important;scale:none!important}}
   .nav-off{color:var(--bg)}
   .nav-off:hover{background:color-mix(in oklab,var(--ink) 80%,white)}
   :root{color-scheme:light}
@@ -557,7 +571,12 @@ function render(keepPage) {
   document.querySelectorAll(".nav").forEach(a => a.className = `nav px-4 md:px-3 py-3 md:py-2 rounded-lg whitespace-nowrap ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
   $("#footName").textContent = S.site.partyName;
   if (!S.site.logo) $("#brand").textContent = S.site.partyName;
-  else if (!$("#brand img")) $("#brand").innerHTML = `<img src="${imgUrl(S.site.logo)}" alt="${esc(S.site.partyName)}" class="h-9 sm:h-11 w-auto">`;
+  else if (!$("#brand img")) {
+    const img = `<img src="${imgUrl(S.site.logo)}" alt="">`;
+    $("#brand").className = "logo";
+    $("#brand").setAttribute("aria-label", S.site.partyName);
+    $("#brand").innerHTML = `<b>${img}</b><i>${img}</i>`;
+  }
   const igs = [].concat(S.site.instagram ?? []).map(x => String(x).replace(/^@/, "")).filter(x => /^[\w.]+$/.test(x));
   $("#igMenu").hidden = !igs.length;
   $("#igMenu").open = false;
@@ -581,6 +600,13 @@ addEventListener("hashchange", () => {
   else { scrollTo(0, 0); render(); }
 });
 
+// tapping the logo swaps it for the name for a moment; tapping again swaps it back
+let nameTimer = 0;
+$("#brand").addEventListener("click", () => {
+  const b = $("#brand"), open = b.classList.toggle("open");
+  clearTimeout(nameTimer);
+  if (open) nameTimer = setTimeout(() => b.classList.remove("open"), 3000);
+});
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-policy]");
   if (t) showPolicy(t.dataset.policy);
