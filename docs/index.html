@@ -47,8 +47,8 @@
   .chip{background:color-mix(in oklab,var(--main) 70%,black);color:var(--accent)}
   .gold-line{border-color:var(--accent)!important}
   .navbar,#links{background:var(--ink)}
-  .hero{min-height:calc(100svh - 64px);color:var(--bg);background-color:var(--main)}
-  .hero-img{position:absolute;inset:0;will-change:transform;
+  .hero{min-height:calc(100svh - 64px);color:var(--bg);background-color:var(--main);isolation:isolate}
+  .hero-img{position:absolute;inset:0;z-index:-1;will-change:transform;
     background-image:linear-gradient(90deg,color-mix(in oklab,var(--main) 88%,transparent) 0%,color-mix(in oklab,var(--main) 60%,transparent) 55%,color-mix(in oklab,var(--ink) 35%,transparent) 100%),
       linear-gradient(0deg,color-mix(in oklab,var(--ink) 90%,transparent) 0%,transparent 45%),var(--hero-img,none);
     background-size:cover;background-position:center}
