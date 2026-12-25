@@ -1,0 +1,20 @@
+@import "tailwindcss" source(none);
+@source "../docs/index.html";
+/* สีทั้งเว็บมาจาก 6 ค่าในส่วน "theme" ของ site-data: main bg accent ink muted paper */
+@theme {
+  --color-white: var(--paper);
+  --color-red-50: color-mix(in oklab, var(--main) 7%, var(--paper));
+  --color-red-100: color-mix(in oklab, var(--main) 14%, var(--paper));
+  --color-red-200: color-mix(in oklab, var(--accent) 60%, var(--paper));
+  --color-red-300: var(--accent);
+  --color-red-500: color-mix(in oklab, var(--main) 78%, var(--accent));
+  --color-red-600: var(--main);
+  --color-red-700: color-mix(in oklab, var(--main) 75%, black);
+  --color-gray-50: var(--paper);
+  --color-gray-100: color-mix(in oklab, var(--muted) 14%, var(--paper));
+  --color-gray-200: color-mix(in oklab, var(--muted) 24%, var(--paper));
+  --color-gray-400: var(--muted);
+  --color-gray-500: var(--muted);
+  --color-gray-600: var(--muted);
+  --color-gray-900: var(--ink);
+}
