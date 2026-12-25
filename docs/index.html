@@ -46,7 +46,7 @@
   .btn-ghost:hover{background:color-mix(in oklab,var(--accent) 18%,transparent)}
   .chip{background:color-mix(in oklab,var(--main) 70%,black);color:var(--accent)}
   .gold-line{border-color:var(--accent)!important}
-  .navbar{background:var(--ink)}
+  .navbar,#links{background:var(--ink)}
   .hero{min-height:calc(100svh - 64px);color:var(--bg);background-color:var(--main);
     background-image:linear-gradient(90deg,color-mix(in oklab,var(--main) 88%,transparent) 0%,color-mix(in oklab,var(--main) 60%,transparent) 55%,color-mix(in oklab,var(--ink) 35%,transparent) 100%),
       linear-gradient(0deg,color-mix(in oklab,var(--ink) 90%,transparent) 0%,transparent 45%),var(--hero-img,none);
@@ -135,6 +135,7 @@
     ],
     "slogan": "เสียงของนักเรียนทุกคนมีความหมาย",
     "marquee": "ฟังทุกเสียง, โปร่งใส, ทำได้จริง, เพื่อนักเรียน",
+    "about": "พวกเราคือนักเรียนที่คอยสังเกตปัญหาในโรงเรียนต่างๆ แล้วในปีนี้ เราขอเป็นคนที่จะช่วยเพื่อนๆนักเรียนแก้ไขปัญหานี้เอง",
     "why": "เพราะเราเชื่อว่าเสียงของนักเรียนทุกคนสำคัญ เราจึงรวมคนจากหลายความถนัดมาทำนโยบายที่ทำได้จริง"
   },
   "members": [
@@ -280,15 +281,21 @@
   <div class="w-full px-3 md:px-8 h-16 flex items-center justify-between gap-2">
     <a href="#" class="font-black text-sm! leading-tight! sm:text-base! gold" id="brand">พรรคของเรา</a>
     <div class="flex items-center md:gap-1 text-sm md:text-base shrink-0">
-      <a href="#" class="nav px-2 md:px-3 py-2 rounded-lg" data-r="home">หน้าแรก</a>
-      <a href="#policies" class="nav px-2 md:px-3 py-2 rounded-lg" data-r="policies">นโยบาย</a>
-      <a href="#members" class="nav px-2 md:px-3 py-2 rounded-lg" data-r="members">สมาชิก</a>
+      <div id="links" class="hidden md:flex md:items-center md:gap-1 max-md:absolute max-md:right-3 max-md:top-14 max-md:flex-col max-md:rounded-xl max-md:border-2 max-md:p-1 max-md:shadow-xl gold-line text-base">
+        <a href="#" class="nav" data-r="home">หน้าแรก</a>
+        <a href="#about" class="nav" data-r="about">เกี่ยวกับพรรคของเรา</a>
+        <a href="#policies" class="nav" data-r="policies">นโยบาย</a>
+        <a href="#members" class="nav" data-r="members">สมาชิก</a>
+      </div>
       <details id="igMenu" class="relative">
         <summary aria-label="Instagram" title="Instagram" class="nav-off rounded-lg w-10 h-10 grid place-items-center cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
         </summary>
         <div id="igList" class="navbar absolute right-0 top-12 min-w-44 rounded-xl border-2 gold-line p-1 shadow-xl"></div>
       </details>
+      <button id="menuBtn" aria-label="เมนู" aria-controls="links" aria-expanded="false" class="nav-off md:hidden rounded-lg w-10 h-10 grid place-items-center cursor-pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
   </div>
 </nav>
@@ -310,7 +317,7 @@
 <script>
 {
 const ROLES = ["ประธานนักเรียน","รองประธานนักเรียน","เลขานุการ","ผู้ช่วยเลขานุการ","เหรัญญิก","กรรมการ"];
-const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", why:"", marquee:"" };
+const DEFAULT_SITE = { partyName:"พรรคของเรา", number:"1", slogan:"", why:"", marquee:"", about:"" };
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -380,6 +387,8 @@ function countUp() {
 /* ---------- pages ---------- */
 // first name and surname each stay in one piece when a line wraps
 const nameHtml = n => n.split(" ").map(x => `<span class="inline-block">${esc(x)}</span>`).join(" ");
+// Thai has no spaces between words, so short phrases are kept on one line
+const phrases = t => t.split(" ").map(x => x.length < 16 ? `<span class="whitespace-nowrap">${esc(x)}</span>` : esc(x)).join(" ");
 const teamCard = (m, big, width = "w-[31%] max-w-60") => `<div class="${big ? "float w-64 md:w-72" : width}">
   <div class="pop h-full bg-white text-gray-900 border-4 gold-line shadow-xl shadow-black/20 ${big ? "rounded-3xl p-4" : "rounded-2xl p-2 md:p-4"}">
     ${avatar(m, `w-full aspect-[3/4] ${big ? "rounded-2xl" : "rounded-xl"}`)}
@@ -422,7 +431,12 @@ function pageHome() {
       <a href="#policies" class="btn inline-block mt-10 px-7 py-4 rounded-lg font-bold text-lg shadow-lg shadow-black/30 hover:-translate-y-1">ดูนโยบายของเรา</a>
     </div>
   </section>
+  <div data-about>
   ${strip ? `<div style="background:var(--accent);color:var(--main)" class="py-4 overflow-hidden text-xl font-bold"><div class="marquee">${strip}</div></div>` : ""}
+  ${s.about ? `<section class="max-w-4xl mx-auto px-5 pt-16 md:pt-24 pb-4 md:pb-8 text-center">
+    <h2 class="text-[min(12.5vw,3rem)] md:text-7xl font-black leading-tight whitespace-nowrap">แนะนำ<span class="text-red-600">พวกเรา</span></h2>
+    <p class="mt-5 md:mt-6 text-xl md:text-2xl font-medium leading-relaxed md:leading-relaxed text-balance text-gray-600">${phrases(s.about)}</p></section>` : ""}
+  </div>
   ${s.stats?.length ? `<section id="stats" class="max-w-6xl mx-auto px-4 pt-14 grid grid-cols-3 gap-3 md:gap-4 text-center">
     ${s.stats.map(x => `<div class="pop rounded-3xl bg-white border-t-4 gold-line p-4 md:p-6"><p data-count="${Number(x.value) || 0}" class="text-4xl md:text-6xl font-black text-red-600 tabular-nums">${Number(x.value) || 0}</p>
       <p class="text-gray-600 mt-2 text-sm md:text-base">${esc(x.label)}</p></div>`).join("")}
@@ -500,10 +514,19 @@ function maybePopup() {
 }
 
 /* ---------- router ---------- */
-function render() {
+const toAbout = behavior => { const b = $("[data-about]"); if (b) scrollTo({ top: b.getBoundingClientRect().top + scrollY - $("nav").offsetHeight, behavior }); };
+const glide = () => toAbout(matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
+// right after a page is drawn its height still changes (styles, fonts), so hold the spot until it settles or the visitor scrolls
+function holdAbout() {
+  const ro = new ResizeObserver(() => toAbout("instant")), stop = () => { ro.disconnect(); for (const t of ["wheel", "touchstart", "keydown", "hashchange"]) removeEventListener(t, stop); };
+  ro.observe(app); for (const x of app.children) ro.observe(x);
+  for (const t of ["wheel", "touchstart", "keydown", "hashchange"]) addEventListener(t, stop, { passive: true });
+  setTimeout(stop, 2500);
+}
+function render(keepPage) {
   const h = location.hash.slice(1);
-  const r = /^members?-/.test(h) ? "members" : h.startsWith("policies-") ? "policies" : (h || "home");
-  document.querySelectorAll(".nav").forEach(a => a.className = `nav px-2 md:px-3 py-2 rounded-lg ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
+  const r = /^members?-/.test(h) ? "members" : h.startsWith("policies-") ? "policies" : (h || "home"), home = r === "home" || r === "about";
+  document.querySelectorAll(".nav").forEach(a => a.className = `nav px-4 md:px-3 py-3 md:py-2 rounded-lg whitespace-nowrap ${a.dataset.r === r ? "btn font-bold" : "nav-off"} `);
   $("#footName").textContent = S.site.partyName;
   if (!S.site.logo) $("#brand").textContent = S.site.partyName;
   else if (!$("#brand img")) $("#brand").innerHTML = `<img src="${imgUrl(S.site.logo)}" alt="${esc(S.site.partyName)}" class="h-9 sm:h-11 w-auto">`;
@@ -511,21 +534,28 @@ function render() {
   $("#igMenu").hidden = !igs.length;
   $("#igMenu").open = false;
   $("#igList").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off block px-4 py-3 rounded-lg whitespace-nowrap">@${x}</a>`).join("");
-  $("#footIg").hidden = r !== "home" || !igs.length;
+  $("#footIg").hidden = !home || !igs.length;
   $("#footIg div").innerHTML = igs.map(x => `<a href="https://www.instagram.com/${x}/" target="_blank" rel="noopener" class="nav-off inline-flex items-center gap-2 px-4 py-3 rounded-lg text-base!">${$("#igMenu svg").outerHTML}@${x}</a>`).join("");
   document.title = S.site.partyName;
   if (S.err) { app.innerHTML = `<p class="text-center py-32 text-gray-500 px-4">${esc(S.err)}</p>`; return; }
   if (!S.loaded) return;
+  if (keepPage) return;
   if (h === "policies") pagePolicies();
   else if (h.startsWith("policies-")) pageDept(h.slice(9));
   else if (r === "members") pageMembers(h.slice(8)); // old #member-<id> links land here too
   else pageHome();
+  if (r === "about") holdAbout();
 }
-addEventListener("hashchange", () => { closeModal(); scrollTo(0, 0); render(); });
+addEventListener("hashchange", () => {
+  closeModal();
+  if (location.hash === "#about" && $("[data-about]")) { render(true); glide(); } // already on the home page
+  else { scrollTo(0, 0); render(); }
+});
 
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-policy]");
   if (t) showPolicy(t.dataset.policy);
+  if (e.target.closest('a[href="#about"]') && location.hash === "#about") glide(); // same link again after scrolling away
 });
 
 /* ---------- raise the box under the mouse or a sliding finger ---------- */
@@ -575,6 +605,11 @@ try {
 }
 }
 document.addEventListener("click", e => { const m = document.getElementById("igMenu"); if (!e.target.closest("summary") || !m.contains(e.target)) m.open = false; });
+// phone menu: the button opens it, a tap anywhere closes it
+document.addEventListener("click", e => {
+  const b = document.getElementById("menuBtn"), l = document.getElementById("links"), open = !!e.target.closest("#menuBtn") && l.classList.contains("hidden");
+  l.classList.toggle("hidden", !open); l.classList.toggle("flex", open); b.setAttribute("aria-expanded", open);
+});
 </script>
 </body>
 </html>
